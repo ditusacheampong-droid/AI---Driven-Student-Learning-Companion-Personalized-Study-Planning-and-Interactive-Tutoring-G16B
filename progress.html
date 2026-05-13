@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress – AI for Studying</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/progress.css">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="ss-sidebar">
+    <div class="ss-logo-icon">⚡</div>
+    <nav class="ss-nav">
+      <a href="dashboard.html" class="ss-nav-item" title="Overview">🏠</a>
+      <a href="study-sets.html" class="ss-nav-item" title="Library">📚</a>
+      <a href="chat.html" class="ss-nav-item" title="AI Assistant">🤖</a>
+      <a href="progress.html" class="ss-nav-item active" title="Analytics">📊</a>
+    </nav>
+    <div class="ss-settings">⚙️</div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="ss-main">
+    <!-- Topbar -->
+    <header class="ss-topnav">
+      <div class="ss-topnav-left">
+        <a href="dashboard.html" class="ss-brand">Study<span>Buddy</span></a>
+        <div class="ss-topnav-links">
+          <a href="dashboard.html" class="ss-topnav-link">Dashboard</a>
+          <a href="study-sets.html" class="ss-topnav-link">Study Sets</a>
+          <a href="chat.html" class="ss-topnav-link">AI Tutor</a>
+          <a href="progress.html" class="ss-topnav-link active">Progress</a>
+        </div>
+      </div>
+      <div class="ss-topnav-right">
+        <div class="ss-user-pill">
+          <div class="ss-avatar" id="user-avatar">?</div>
+          <a href="#" class="sign-out-link" onclick="signOut()">Sign Out</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="ss-content">
+      <div class="ss-header">
+        <h1>Your Progress</h1>
+        <p>Track your learning materials and track your mastery.</p>
+      </div>
+
+      <!-- Top Row: Streak & Stats -->
+      <div class="prog-grid">
+        <!-- Streak Card -->
+        <div class="streak-card">
+          <div class="streak-info">
+            <span class="streak-tag">✨ Study Pro</span>
+            <div class="streak-title" id="streak-days">5 Days Learning Streak</div>
+            <p class="streak-desc">You're on fire! Keep it up for 2 more days to reach a weekly milestone and unlock the "Dedicated Learner" badge.</p>
+            <div class="streak-progress-container">
+              <div class="streak-progress-bar">
+                <div class="streak-progress-fill" style="width: 71%;"></div>
+              </div>
+              <div class="streak-progress-text">71% towards next milestone</div>
+            </div>
+          </div>
+          <div class="streak-visual">🔥</div>
+        </div>
+
+        <!-- Mini Stats Grid -->
+        <div class="stats-subgrid">
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon" style="background: #eef2ff; color: #6366f1;">📚</div>
+            <div class="stat-mini-val" id="s-sets">-</div>
+            <div class="stat-mini-label">Study Sets</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon" style="background: #f0fdf4; color: #22c55e;">📄</div>
+            <div class="stat-mini-val" id="s-files">-</div>
+            <div class="stat-mini-label">Total Files</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon" style="background: #fef2f2; color: #ef4444;">📝</div>
+            <div class="stat-mini-val" id="s-quizzes">-</div>
+            <div class="stat-mini-label">Quizzes Taken</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon" style="background: #fffbeb; color: #f59e0b;">🎯</div>
+            <div class="stat-mini-val" id="s-avg">-</div>
+            <div class="stat-mini-label">Avg Accuracy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Row: Mastery & Time Spent -->
+      <div class="charts-row">
+        <!-- Mastery Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Mastery Progress</div>
+            <div class="chart-toggle">
+              <button class="toggle-btn active">Weekly</button>
+              <button class="toggle-btn">Monthly</button>
+            </div>
+          </div>
+          <div class="mastery-chart" id="mastery-chart-container">
+            <!-- Simulated Bars -->
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 40%;"></div></div>
+              <div class="bar-label">Mon</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 65%;"></div></div>
+              <div class="bar-label">Tue</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 45%;"></div></div>
+              <div class="bar-label">Wed</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 80%;"></div></div>
+              <div class="bar-label">Thu</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 55%;"></div></div>
+              <div class="bar-label">Fri</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 90%;"></div></div>
+              <div class="bar-label">Sat</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: 70%;"></div></div>
+              <div class="bar-label">Sun</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Achievements & Time -->
+        <div class="ach-column">
+          <div class="chart-card">
+            <div class="chart-title">Recent Achievements</div>
+            <div class="badges-row">
+              <div class="badge-item" title="Night Owl">🌙</div>
+              <div class="badge-item" title="10+ Club">🏅</div>
+              <div class="badge-item" title="Quiz Master">🏆</div>
+            </div>
+            
+            <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--color-border);">
+            
+            <div class="chart-title">Time Spent</div>
+            <div class="donut-container">
+              <div class="donut-ring">
+                <div class="donut-center">
+                  <span class="donut-val">12.4</span>
+                  <span class="donut-unit">Hours</span>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="legend-item">
+                  <span><span class="legend-dot" style="background: var(--color-primary);"></span> Study</span>
+                  <span class="legend-val">65%</span>
+                </div>
+                <div class="legend-item">
+                  <span><span class="legend-dot" style="background: #e2e8f0;"></span> Quizzes</span>
+                  <span class="legend-val">35%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Skill Breakdown -->
+      <div class="skill-section">
+        <div class="skill-card">
+          <div class="chart-title">Skill Breakdown</div>
+          <div class="skill-list">
+            <div class="skill-item">
+              <div class="skill-name">Molecular Biology</div>
+              <div class="skill-progress-track"><div class="skill-progress-fill" style="width: 85%; background: var(--color-primary);"></div></div>
+              <div class="skill-level">Advanced</div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Medical History</div>
+              <div class="skill-progress-track"><div class="skill-progress-fill" style="width: 62%; background: #818cf8;"></div></div>
+              <div class="skill-level">Intermediate</div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Computer Architecture</div>
+              <div class="skill-progress-track"><div class="skill-progress-fill" style="width: 24%; background: #94a3b8;"></div></div>
+              <div class="skill-level">Novice</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    await checkAuth();
+    loadProgress();
+  });
+
+  async function checkAuth() {
+    const r = await fetch('php/auth/check_session.php');
+    const d = await r.json();
+    if (!d.success) { window.location.href = 'login.html'; return; }
+    document.getElementById('user-avatar').textContent = d.user.name.charAt(0).toUpperCase();
+  }
+  
+  function signOut() { fetch('php/auth/logout.php').finally(() => window.location.href = 'login.html'); }
+
+  async function loadProgress() {
+    try {
+      const r = await fetch('php/api/progress.php');
+      const d = await r.json();
+      if (!d.success) return;
+
+      // Stats
+      const s = d.stats;
+      document.getElementById('s-sets').textContent = s.study_sets;
+      document.getElementById('s-files').textContent = s.files;
+      document.getElementById('s-quizzes').textContent = s.quizzes_taken;
+      document.getElementById('s-avg').textContent = (s.avg_score || 0) + '%';
+
+      // Update Mastery Chart if data exists
+      if (d.score_trend && d.score_trend.length) {
+        const container = document.getElementById('mastery-chart-container');
+        container.innerHTML = d.score_trend.slice(-7).map(t => {
+          const pct = parseFloat(t.score);
+          const date = new Date(t.created_at).toLocaleDateString([], {weekday:'short'});
+          return `
+            <div class="bar-group">
+              <div class="bar-track"><div class="bar-fill" style="height: ${Math.max(pct, 5)}%;"></div></div>
+              <div class="bar-label">${date}</div>
+            </div>`;
+        }).join('');
+      }
+
+    } catch (err) {
+      console.error('Failed to load progress:', err);
+    }
+  }
+  </script>
+</body>
+</html>

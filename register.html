@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join StudyBuddy – Elevate Your Academic Potential</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <!-- Left Panel: Visual -->
+    <div class="auth-left" style="background-image: url('assets/signup_bg.png');">
+      <div class="auth-left-content">
+        <h1 class="auth-left-title">Elevate Your Academic Potential.</h1>
+        <p class="auth-left-text">Experience a serene, high-performance study environment designed for cognitive clarity and peak focus.</p>
+      </div>
+
+      <!-- Glass Card -->
+      <div class="auth-glass-card">
+        <div class="glass-icon">✨</div>
+        <div class="glass-info">
+          <h4>Focus Mode Active</h4>
+          <p>Users report a 40% increase in deep work sessions using StudyBuddy.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Form -->
+    <div class="auth-right">
+      <div class="auth-header-wrap">
+        <a href="index.html" class="auth-logo">
+          <div class="logo-box">📖</div>
+          StudyBuddy
+        </a>
+        <h2 class="auth-title">Join StudyBuddy</h2>
+        <p class="auth-subtitle">Transform your study ritual into a high-performance habit.</p>
+      </div>
+
+      <div class="error-message" id="error-message"></div>
+      <div class="success-message" id="success-message"></div>
+
+      <form id="register-form" class="auth-form">
+        <div class="form-group">
+          <label for="name" class="form-label">Full Name</label>
+          <input type="text" id="name" name="name" class="form-input" placeholder="Alex Rivers" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="alex@university.edu" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required minlength="6">
+            <button type="button" class="eye-toggle" id="toggle-password">👁️</button>
+          </div>
+          <div id="password-strength" style="font-size: 11px; margin-top: 4px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="confirm_password" name="confirm_password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="eye-toggle" id="toggle-confirm-password">👁️</button>
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="terms" required>
+          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</label>
+        </div>
+
+        <button type="submit" class="btn-submit" id="register-btn">
+          Create Account <span>→</span>
+        </button>
+      </form>
+
+      <div class="divider">OR SIGN UP WITH</div>
+
+      <div class="social-btns">
+        <button class="btn-social">
+          <img src="https://www.google.com/favicon.ico" width="16" height="16" alt="Google">
+          Google
+        </button>
+        <button class="btn-social">
+          <img src="https://www.facebook.com/favicon.ico" width="16" height="16" alt="Facebook">
+          Facebook
+        </button>
+      </div>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a href="login.html">Sign in instead</a></p>
+        <p class="copyright">© 2024 StudyBuddy</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password toggle
+    document.getElementById('toggle-password').addEventListener('click', function() {
+      const pwd = document.getElementById('password');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        this.textContent = '🔒';
+      } else {
+        pwd.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+
+    // Confirm password toggle
+    document.getElementById('toggle-confirm-password').addEventListener('click', function() {
+      const pwd = document.getElementById('confirm_password');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        this.textContent = '🔒';
+      } else {
+        pwd.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+
+    // Password strength checker
+    document.getElementById('password').addEventListener('input', function() {
+      const password = this.value;
+      const strengthDiv = document.getElementById('password-strength');
+      
+      if (password.length === 0) {
+        strengthDiv.textContent = '';
+        return;
+      }
+      
+      let strength = 0;
+      if (password.length >= 6) strength++;
+      if (password.length >= 10) strength++;
+      if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+      if (/[0-9]/.test(password)) strength++;
+      
+      if (strength <= 2) {
+        strengthDiv.textContent = 'Weak password';
+        strengthDiv.style.color = '#ef4444';
+      } else if (strength <= 3) {
+        strengthDiv.textContent = 'Medium strength';
+        strengthDiv.style.color = '#f59e0b';
+      } else {
+        strengthDiv.textContent = 'Strong password';
+        strengthDiv.style.color = '#22c55e';
+      }
+    });
+
+    // Form submission
+    document.getElementById('register-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const errorDiv = document.getElementById('error-message');
+      const successDiv = document.getElementById('success-message');
+      const registerBtn = document.getElementById('register-btn');
+      
+      errorDiv.style.display = 'none';
+      successDiv.style.display = 'none';
+
+      // Password match check
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm_password').value;
+      if (password !== confirmPassword) {
+        errorDiv.textContent = 'Passwords do not match';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      registerBtn.disabled = true;
+      registerBtn.innerHTML = 'Creating account...';
+      
+      const formData = new FormData(this);
+      
+      try {
+        const response = await fetch('php/auth/register.php', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const text = await response.text();
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          errorDiv.textContent = 'Server error. Please check your connection.';
+          errorDiv.style.display = 'block';
+          return;
+        }
+        
+        if (result.success) {
+          successDiv.textContent = 'Account created successfully! Redirecting...';
+          successDiv.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          errorDiv.textContent = result.message || 'Registration failed';
+          errorDiv.style.display = 'block';
+        }
+      } catch (error) {
+        errorDiv.textContent = 'Network error. Please try again.';
+        errorDiv.style.display = 'block';
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.innerHTML = 'Create Account <span>→</span>';
+      }
+    });
+  </script>
+</body>
+</html>

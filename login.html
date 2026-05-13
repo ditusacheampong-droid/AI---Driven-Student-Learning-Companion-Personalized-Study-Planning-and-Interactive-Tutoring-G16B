@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome Back – StudyBuddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+  <div class="auth-wrapper">
+    <!-- Left Panel: Visual -->
+    <div class="auth-left" style="background-image: url('assets/signup_bg.png');">
+      <div class="auth-left-content">
+        <h1 class="auth-left-title">Welcome Back to StudyBuddy.</h1>
+        <p class="auth-left-text">Continue your journey towards academic excellence with your personalized AI tutor.</p>
+      </div>
+
+      <!-- Glass Card -->
+      <div class="auth-glass-card">
+        <div class="glass-icon">🚀</div>
+        <div class="glass-info">
+          <h4>Productivity Peak</h4>
+          <p>Your average study session length has increased by 15% this week!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Form -->
+    <div class="auth-right">
+      <div class="auth-header-wrap">
+        <a href="index.html" class="auth-logo">
+          <div class="logo-box">📖</div>
+          StudyBuddy
+        </a>
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-subtitle">Sign in to continue your high-performance study ritual.</p>
+      </div>
+
+      <div class="error-message" id="error-message"></div>
+      <div class="success-message" id="success-message"></div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="alex@university.edu" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="eye-toggle" id="toggle-password">👁️</button>
+          </div>
+          <div style="text-align: right; margin-top: 8px;">
+            <a href="#" style="font-size: 12px; color: var(--color-text-secondary); text-decoration: none;">Forgot
+              password?</a>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="login-btn">
+          Sign In <span>→</span>
+        </button>
+      </form>
+
+      <div class="divider">OR CONTINUE WITH</div>
+
+      <div class="social-btns">
+        <button class="btn-social">
+          <img src="https://www.google.com/favicon.ico" width="16" height="16" alt="Google">
+          Google
+        </button>
+        <button class="btn-social">
+          <img src="https://www.facebook.com/favicon.ico" width="16" height="16" alt="Facebook">
+          Facebook
+        </button>
+      </div>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="register.html">Sign up instead</a></p>
+        <p class="copyright">© 2024 StudyBuddy</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password toggle
+    document.getElementById('toggle-password').addEventListener('click', function () {
+      const pwd = document.getElementById('password');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        this.textContent = '🔒';
+      } else {
+        pwd.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+
+    // Form submission
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const errorDiv = document.getElementById('error-message');
+      const successDiv = document.getElementById('success-message');
+      const loginBtn = document.getElementById('login-btn');
+
+      errorDiv.style.display = 'none';
+      successDiv.style.display = 'none';
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = 'Signing in...';
+
+      const formData = new FormData(this);
+
+      try {
+        const response = await fetch('php/auth/login.php', {
+          method: 'POST',
+          body: formData
+        });
+
+        const text = await response.text();
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          errorDiv.textContent = 'Server error. Please check your connection.';
+          errorDiv.style.display = 'block';
+          return;
+        }
+
+        if (result.success) {
+          successDiv.textContent = 'Login successful! Redirecting...';
+          successDiv.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          errorDiv.textContent = result.message || 'Login failed';
+          errorDiv.style.display = 'block';
+        }
+      } catch (error) {
+        errorDiv.textContent = 'Network error. Please try again.';
+        errorDiv.style.display = 'block';
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = 'Sign In <span>→</span>';
+      }
+    });
+  </script>
+</body>
+
+</html>

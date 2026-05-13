@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tutor – StudyBuddy</title>
+  <meta name="description" content="Chat with your AI tutor, upload study materials, and take gamified quizzes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+  <div class="chat-layout">
+
+    <!-- ── LEFT SIDEBAR ──────────────────────── -->
+    <aside class="chat-sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">⚡</div>
+        <div>
+          <div class="sidebar-brand-text">Aegis AI</div>
+          <div class="sidebar-brand-sub">Personal Tutor</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn sidebar-new" onclick="newChat()"><span class="sidebar-btn-icon">+</span> New Chat</button>
+        <button class="sidebar-btn active" id="btn-history"><span class="sidebar-btn-icon">🕐</span> Recent History</button>
+        <div class="sidebar-divider"></div>
+        <div id="chat-history-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-res-btn" onclick="document.getElementById('file-input').click()">View Resources</button>
+        <button class="sidebar-btn"><span class="sidebar-btn-icon">❓</span> Help Center</button>
+        <button class="sidebar-btn" onclick="window.location='login.html'"><span class="sidebar-btn-icon">🚪</span> Logout</button>
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- ── CENTER CHAT ───────────────────────── -->
+    <main class="chat-center">
+      <!-- Top Nav -->
+      <div class="chat-topnav">
+        <div class="topnav-left">
+          <button class="topnav-icon" id="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <div class="topnav-logo"><span>Study</span>Buddy</div>
+          <div class="topnav-links">
+            <a href="dashboard.html" class="topnav-link">Dashboard</a>
+            <a href="study-sets.html" class="topnav-link">Study Sets</a>
+            <a href="study-sets.html" class="topnav-link">Library</a>
+            <a href="chat.html" class="topnav-link active">AI Tutor</a>
+          </div>
+        </div>
+        <div class="topnav-right">
+          <div class="topnav-search">🔍 <input type="text" placeholder="Search resources..."></div>
+          <div class="topnav-icon">🔔</div>
+          <div class="topnav-icon">⚙️</div>
+          <div class="topnav-avatar" id="nav-avatar">?</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="messages">
+        <div class="date-sep">Today</div>
+      </div>
+
+      <!-- Action Chips -->
+      <div class="chat-chips">
+        <button class="chip" onclick="chipAction('summarize')">📄 Summarize Page</button>
+        <button class="chip" onclick="chipAction('quiz')">📝 Create Quiz</button>
+        <button class="chip" onclick="chipAction('explain')">💡 Explain Concept</button>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-bar">
+        <input type="file" id="file-input" hidden accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.md,.png,.jpg,.jpeg">
+        <div class="typing-ind" id="typing">Aegis is thinking</div>
+        <div class="chat-input-row">
+          <button class="input-attach" onclick="document.getElementById('file-input').click()" title="Upload">📎</button>
+          <textarea id="user-input" class="chat-input" placeholder="Ask Aegis anything..." rows="1"></textarea>
+          <button class="input-send" onclick="sendMessage()" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ── RIGHT DOCUMENT PANEL ──────────────── -->
+    <aside class="chat-docpanel" id="docpanel">
+      <div class="docpanel-header">
+        <div class="docpanel-title"><span class="docpanel-title-icon">📄</span> <span id="doc-title">No Document</span></div>
+        <div class="docpanel-actions"><span id="doc-page">-</span></div>
+      </div>
+      <div class="docpanel-body" id="doc-body">
+        <div class="docpanel-empty">
+          <div class="docpanel-empty-icon">📚</div>
+          <h3>No Document Open</h3>
+          <p>Upload a PDF, Word doc, or slides to view them here while chatting.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const API = 'php/api/ai_proxy.php';
+    let chatHistory = [];
+    let hasDocuments = false;
+
+    // ── User info ───────────────────────────────
+    (async () => {
+      try {
+        const r = await fetch('php/api/user.php?action=stats');
+        const d = await r.json();
+        if (d.success) document.getElementById('nav-avatar').textContent = d.data.name.charAt(0).toUpperCase();
+      } catch {}
+    })();
+
+    // ── File upload ─────────────────────────────
+    document.getElementById('file-input').addEventListener('change', handleUpload);
+
+    async function handleUpload() {
+      const file = document.getElementById('file-input').files[0];
+      if (!file) return;
+      showTyping('Uploading & analyzing document...');
+      const fd = new FormData(); fd.append('file', file);
+      try {
+        const r = await fetch(`${API}?action=upload`, { method: 'POST', body: fd });
+        const d = await r.json();
+        if (r.ok && d.success) {
+          hasDocuments = true;
+          addBotMsg(`I've analyzed **${d.filename}**!\n${d.word_count} words · ${d.chunks_added} knowledge chunks indexed.\n\nWould you like me to explain the Krebs Cycle, or should we start with a quick knowledge check?`);
+          showDocPanel(d.filename, d.word_count);
+          addHistoryItem(d.filename);
+        } else {
+          addBotMsg(`❌ Upload failed: ${d.detail || d.error || 'Unknown error'}`);
+        }
+      } catch { addBotMsg('⚠️ Could not connect to the AI service.'); }
+      finally { hideTyping(); document.getElementById('file-input').value = ''; }
+    }
+
+    // ── Send message ────────────────────────────
+    async function sendMessage(text) {
+      const input = document.getElementById('user-input');
+      const msg = text || input.value.trim();
+      if (!msg) return;
+      if (!text) input.value = '';
+      input.style.height = 'auto';
+      addUserMsg(msg);
+      showTyping('Aegis is thinking...');
+      try {
+        const r = await fetch(`${API}?action=chat`, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ question: msg, history: chatHistory, user_id: 'default' })
+        });
+        const d = await r.json();
+        chatHistory = d.history || chatHistory;
+        addBotMsg(d.answer || 'No response received.');
+      } catch { addBotMsg('⚠️ AI service is not responding.'); }
+      finally { hideTyping(); }
+    }
+
+    // ── Chip actions ────────────────────────────
+    function chipAction(type) {
+      if (type === 'quiz') { startQuiz(); return; }
+      if (type === 'summarize') { sendMessage('Summarize the uploaded document in bullet points.'); return; }
+      if (type === 'explain') { sendMessage('Explain the key concepts from my study materials step by step. Use an analogy if possible.'); return; }
+    }
+
+    async function startQuiz() {
+      if (!hasDocuments) { addBotMsg('📚 Upload a study document first, then I can quiz you!'); return; }
+      showTyping('🎮 Building your quiz...');
+      try {
+        const r = await fetch(`${API}?action=quiz`, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ topic: 'Study Materials', count: 5, user_id: 'default' })
+        });
+        const d = await r.json();
+        let msg = `🎮 **${d.title || 'Quiz Adventure'}**\n${d.story || ''}\n⭐ Total: ${d.total_points || 0} points\n\n`;
+        (d.questions || []).forEach((q, i) => {
+          msg += `**${q.type || 'Q'+(i+1)}** (⭐${q.points} · ⏱️${q.time_limit}s)\n${q.question}\n`;
+          if (q.options?.length) msg += q.options.join('\n') + '\n';
+          if (q.hint) msg += `💡 *${q.hint}*\n`;
+          msg += '\n';
+        });
+        addBotMsg(msg);
+      } catch { addBotMsg('⚠️ Could not generate quiz.'); }
+      finally { hideTyping(); }
+    }
+
+    // ── Message rendering ───────────────────────
+    function addBotMsg(text) {
+      const area = document.getElementById('messages');
+      const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      let html = formatMsg(text);
+      area.innerHTML += `<div class="msg-row bot">
+        <div class="msg-avatar">⚡</div>
+        <div class="msg-body"><div class="msg-bubble">${html}</div><div class="msg-meta">Aegis • ${time}</div></div>
+      </div>`;
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function addUserMsg(text) {
+      const area = document.getElementById('messages');
+      const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      area.innerHTML += `<div class="msg-row user">
+        <div class="msg-avatar">👤</div>
+        <div class="msg-body"><div class="msg-bubble">${esc(text)}</div><div class="msg-meta">You • ${time}</div></div>
+      </div>`;
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function formatMsg(text) {
+      let h = esc(text);
+      // Bold
+      h = h.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      // Italic
+      h = h.replace(/\*(.*?)\*/g, '<em>$1</em>');
+      // Bullet points → structured card
+      const lines = h.split('\n');
+      let out = [], inCard = false, cardLines = [];
+      for (const line of lines) {
+        if (line.startsWith('• ') || line.startsWith('- ')) {
+          if (!inCard) { inCard = true; cardLines = []; }
+          cardLines.push(`<li>${line.slice(2)}</li>`);
+        } else {
+          if (inCard) { out.push(`<div class="msg-card"><ul>${cardLines.join('')}</ul></div>`); inCard = false; }
+          out.push(line);
+        }
+      }
+      if (inCard) out.push(`<div class="msg-card"><ul>${cardLines.join('')}</ul></div>`);
+      return out.join('<br>');
+    }
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // ── Doc Panel ───────────────────────────────
+    function showDocPanel(filename, wordCount) {
+      document.getElementById('doc-title').textContent = filename;
+      document.getElementById('doc-page').textContent = `${wordCount} words`;
+      document.getElementById('doc-body').innerHTML = `
+        <h1>${filename.replace(/\.[^.]+$/, '')}</h1>
+        <div class="doc-subtitle">Uploaded Study Material</div>
+        <p>This document has been processed and indexed. The AI tutor now has access to all ${wordCount} words of content.</p>
+        <div class="doc-section">📄 Document Ready</div>
+        <p>Ask me questions about this material, request summaries, or start a quiz to test your knowledge!</p>`;
+    }
+
+    // ── Chat history sidebar ────────────────────
+    function addHistoryItem(name) {
+      const list = document.getElementById('chat-history-list');
+      const btn = document.createElement('button');
+      btn.className = 'sidebar-btn';
+      btn.innerHTML = `<span class="sidebar-btn-icon">💬</span> ${name.slice(0,18)}`;
+      list.prepend(btn);
+    }
+
+    function newChat() {
+      document.getElementById('messages').innerHTML = '<div class="date-sep">Today</div>';
+      chatHistory = [];
+      addBotMsg("Hello! I'm your AI study companion. Upload a document using the 📎 button, or ask me anything!");
+    }
+
+    // ── Helpers ──────────────────────────────────
+    function showTyping(msg) { const t=document.getElementById('typing'); t.textContent=msg; t.style.display='block'; }
+    function hideTyping() { document.getElementById('typing').style.display='none'; }
+
+    const inp = document.getElementById('user-input');
+    inp.addEventListener('input', function() { this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+    inp.addEventListener('keydown', function(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} });
+
+    // Sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('show');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('show');
+    }
+
+    // Show/hide menu toggle based on width
+    function checkWidth() {
+      const mt = document.getElementById('menu-toggle');
+      mt.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+      if (window.innerWidth > 768) closeSidebar();
+    }
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+
+    // Welcome message
+    addBotMsg("Hello! I've analyzed the **Cell Metabolism** notes you have open. Would you like me to explain the Krebs Cycle, or should we start with a quick knowledge check on Glycolysis?");
+  </script>
+</body>
+</html>

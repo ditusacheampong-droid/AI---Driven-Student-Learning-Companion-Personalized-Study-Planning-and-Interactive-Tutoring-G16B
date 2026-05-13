@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>Resources – AI for Studying</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html#home" class="logo">
+        <span class="logo-ai" style="color:var(--primary)">Study</span><span class="logo-text">Buddy</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="index.html#home" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="resources.html" class="nav-link">Resources</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" data-theme-toggle aria-label="Toggle theme" aria-pressed="false">
+          <span class="theme-toggle-slider">🌙</span>
+        </button>
+        <a href="login.html" class="btn btn-secondary">Sign In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <button type="button" class="menu-toggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="section section-resources">
+    <div class="container section-inner">
+      <div class="section-header">
+        <p class="section-kicker">Resources</p>
+        <h1 class="section-title">Guides and tools to help you study smarter</h1>
+        <p class="section-description">
+          These resources are designed to be quick to read and easy to follow. They show you how to upload better
+          materials, stay organized, and keep your revision sessions focused while using StudyBuddy.
+        </p>
+      </div>
+
+      <div class="resources-grid">
+        <article class="resource-card">
+          <div class="resource-image">
+            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=800" alt="Illustration of a student reading a guide on a laptop">
+          </div>
+          <h2 class="resource-title">Learning Guides</h2>
+          <p class="resource-tagline">Step‑by‑step articles for getting started and improving your study routine.</p>
+          <ul class="resource-list">
+            <li>Getting Started with StudyBuddy: upload, create study sets, and organize your files.</li>
+            <li>How to structure your notes so you can find information quickly during revision.</li>
+            <li>Study “recipes” for exam week, weekly review, and catching up on missed lectures.</li>
+          </ul>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-image">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800" alt="Checklist and templates for planning study sessions">
+          </div>
+          <h2 class="resource-title">Templates & Checklists</h2>
+          <p class="resource-tagline">Simple visual checklists you can follow before and during your study sessions.</p>
+          <ul class="resource-list">
+            <li>One‑hour exam‑prep routine focus on file review and active recall.</li>
+            <li>Before‑lecture / after‑lecture templates that show how to use the platform each week.</li>
+            <li>Tips for naming and organizing files so your study sets stay clean and easy to find.</li>
+          </ul>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-image">
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800" alt="Question mark icons representing frequently asked questions">
+          </div>
+          <h2 class="resource-title">FAQ & Help</h2>
+          <p class="resource-tagline">Quick answers to the most common questions students ask.</p>
+          <ul class="resource-list">
+            <li>What types of files you can upload and what to do if a file does not scan well.</li>
+            <li>How long your uploads are stored and how they are connected to your account.</li>
+            <li>Basic troubleshooting for slow uploads, missing pages, or unreadable images.</li>
+          </ul>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-image">
+            <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&q=80&w=800" alt="Shield icon symbolizing academic integrity and honesty">
+          </div>
+          <h2 class="resource-title">Academic Integrity</h2>
+          <p class="resource-tagline">Guidelines for using AI in a way that supports your learning and stays honest.</p>
+          <ul class="resource-list">
+            <li>When it is okay to use AI explanations and when you should rely on your own words.</li>
+            <li>How to use summaries and answers as learning support, not as finished assignments.</li>
+            <li>Reminders to check your institution&apos;s rules and always give credit where it is due.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="resources-footer-note">
+        <p>
+          In the full version of this platform, each card will link to detailed guides, downloadable PDFs, and short
+          video walkthroughs. For now, this page shows how resources will be organized for students and educators.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand"><span class="logo-ai" style="color:var(--primary)">Study</span><span class="logo-text">Buddy</span></p>
+      <p class="footer-text">Built to help students learn faster and more organized.</p>
+    </div>
+  </footer>
+
+  <script src="js/theme-manager.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

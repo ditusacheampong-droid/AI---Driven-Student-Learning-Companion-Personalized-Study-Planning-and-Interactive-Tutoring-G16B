@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – AI for Studying</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="ai-tutor/widget.css">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-glow: rgba(37, 99, 235, 0.4);
+      --glass: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.5);
+    }
+
+    body {
+      background: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.05) 0px, transparent 50%);
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* PREMIUM HERO */
+    .hero-banner {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      border-radius: 24px;
+      padding: 48px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 300px;
+      height: 300px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 60%; }
+    .hero-title { font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+    .hero-text { font-size: 16px; opacity: 0.9; line-height: 1.6; margin-bottom: 24px; }
+    
+    .hero-stats {
+      display: flex;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-chip {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3);
+      text-align: center;
+    }
+    .hero-chip-val { display: block; font-size: 18px; font-weight: 700; }
+    .hero-chip-lab { font-size: 11px; text-transform: uppercase; font-weight: 600; opacity: 0.8; }
+    
+    /* XP Progress Bar */
+    .xp-bar-container {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .xp-bar-outer {
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .xp-bar-inner {
+      height: 100%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+      width: 0%;
+      transition: width 1s ease-out;
+    }
+
+    /* Aegis Status Badge */
+    .aegis-status-pill {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .status-active .status-dot {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .status-cloud .status-dot {
+      background: #3b82f6;
+    }
+    .xp-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* GLASS STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: #fff;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .stat-label { font-size: 13px; font-weight: 600; color: #64748b; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #1e293b; }
+
+    /* LAYOUT: Main + Sidebar */
+    .dashboard-main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+    }
+
+    /* CHECKLIST */
+    .checklist-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+
+    .checklist-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f1f5f9;
+      transition: opacity 0.3s;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item.done { opacity: 0.5; text-decoration: line-through; }
+    
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .check-item.done .check-circle { background: #10b981; border-color: #10b981; color: #fff; }
+    .check-content { font-size: 14px; font-weight: 500; color: #334155; }
+
+    /* ACTIVITY FEED */
+    .feed-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .feed-item {
+      display: flex;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .feed-item:last-child { border-bottom: none; }
+    
+    .feed-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    
+    .feed-info { flex: 1; }
+    .feed-msg { font-size: 13px; font-weight: 500; color: #1e293b; margin-bottom: 2px; }
+    .feed-time { font-size: 11px; color: #94a3b8; }
+
+    /* QUICK ACTIONS SIDEBAR */
+    .sidebar-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 16px; }
+    
+    .action-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--color-bg-secondary);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: var(--color-text);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      border: 1px solid var(--color-border);
+      position: relative;
+    }
+    .action-link:hover {
+      box-shadow: var(--shadow);
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+    .action-link-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .action-link-info { flex: 1; }
+    .action-link-sub { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); margin-top: 2px; }
+    .action-link-arrow { font-size: 16px; color: var(--color-text-secondary); }
+    .action-link.featured {
+      background: linear-gradient(135deg, #eff6ff, #ede9fe);
+      border: 2px solid var(--color-blue);
+    }
+    .dark-theme .action-link.featured { background: linear-gradient(135deg, #1e3a5f, #2d1b69); }
+
+    /* Pro Features Card */
+    .pro-card {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-radius: 20px; padding: 28px; color: #fff;
+      margin-top: 24px;
+    }
+    .pro-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .pro-card p { font-size: 13px; opacity: .85; margin-bottom: 16px; line-height: 1.5; }
+    .pro-card .btn-pro {
+      display: inline-block; padding: 10px 24px; border-radius: 10px;
+      background: #fff; color: #4f46e5; font-weight: 700; font-size: 13px;
+      text-decoration: none; transition: transform .2s;
+    }
+    .pro-card .btn-pro:hover { transform: scale(1.05); }
+
+    /* Footer */
+    .dash-footer {
+      max-width: 1200px; margin: 48px auto 0; padding: 24px;
+      border-top: 1px solid var(--color-border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--color-text-secondary);
+    }
+    .dash-footer a { color: var(--color-text-secondary); text-decoration: none; }
+    .dash-footer a:hover { color: var(--color-blue); }
+    .dash-footer-links { display: flex; gap: 24px; }
+
+    /* Hero geometric pattern */
+    .hero-geo {
+      position: absolute; right: 0; bottom: 0; opacity: .12;
+      width: 220px; height: 220px;
+    }
+
+    /* Check item subtitles */
+    .check-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; font-weight: 400; }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 1024px) {
+      .dashboard-main-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .hero-banner { padding: 32px; flex-direction: column; text-align: center; }
+      .hero-content { max-width: 100%; margin-bottom: 24px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .dash-footer { flex-direction: column; text-align: center; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-ai" style="color:var(--primary)">Study</span><span class="logo-text">Buddy</span>
+      </a>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+          <li><a href="study-sets.html" class="nav-link">Study Sets</a></li>
+          <li><a href="chat.html" class="nav-link">AI Tutor</a></li>
+          <li><a href="progress.html" class="nav-link">Progress</a></li>
+
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px" id="user-avatar">?</div>
+        <button class="btn btn-signout" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-container" style="margin-top: var(--header-height);">
+    <!-- HERO SECTION -->
+    <div class="hero-banner">
+      <div id="aegis-status" class="aegis-status-pill">
+        <span class="status-dot"></span>
+        <span class="status-text">Aegis: Initializing...</span>
+      </div>
+      <div class="hero-content">
+        <div style="display:inline-block; background: #fbbf24; color: #1e293b; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 12px;">LEVEL <span id="user-level">1</span> PLAYER</div>
+        <h1 class="hero-title">Welcome back, <span id="welcome-name">Student</span>! ✨</h1>
+        <p class="hero-text">Your AI tutor is ready with the latest insights from your study materials. What would you like to master today?</p>
+        <div class="hero-stats">
+          <div class="hero-chip">
+            <span class="hero-chip-val" id="h-sets">0</span>
+            <span class="hero-chip-lab">Sets</span>
+          </div>
+          <div class="hero-chip">
+            <span class="hero-chip-val" id="h-quizzes">0</span>
+            <span class="hero-chip-lab">Quizzes</span>
+          </div>
+        </div>
+        <!-- XP Progress -->
+        <div class="xp-bar-container">
+          <div class="xp-text">
+            <span>Knowledge Progress</span>
+            <span id="xp-fraction">0 / 1000 XP</span>
+          </div>
+          <div class="xp-bar-outer">
+            <div class="xp-bar-inner" id="xp-bar"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Geometric pattern -->
+      <svg class="hero-geo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="20" width="80" height="80" rx="16" stroke="white" stroke-width="3"/>
+        <rect x="60" y="60" width="80" height="80" rx="16" stroke="white" stroke-width="3"/>
+        <rect x="100" y="100" width="80" height="80" rx="16" stroke="white" stroke-width="3"/>
+        <circle cx="160" cy="40" r="25" stroke="white" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <!-- MAIN STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff; color:#2563eb;">📚</div>
+        <div class="stat-label">Study Sets</div>
+        <div class="stat-value" id="s-sets">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f5f3ff; color:#7c3aed;">📄</div>
+        <div class="stat-label">Total Files</div>
+        <div class="stat-value" id="s-files">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4; color:#10b981;">📝</div>
+        <div class="stat-label">Quizzes Taken</div>
+        <div class="stat-value" id="s-quizzes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fffbeb; color:#f59e0b;">🏆</div>
+        <div class="stat-label">Avg Accuracy</div>
+        <div class="stat-value" id="s-avg">0%</div>
+      </div>
+    </div>
+
+    <div class="dashboard-main-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- NEXT STEPS CHECKLIST -->
+        <div class="checklist-card">
+          <h2 class="checklist-title">✨ Getting Started Checklist</h2>
+          <div id="getting-started-area">
+            <a href="study-sets.html" class="check-item" id="check-sets">
+              <div class="check-circle"></div>
+              <div class="check-content">
+                <div>Create your first Study Set</div>
+                <div class="check-sub">Upload documents or paste text to get started</div>
+              </div>
+            </a>
+            <a href="chat.html" class="check-item" id="check-ai">
+              <div class="check-circle"></div>
+              <div class="check-content">
+                <div>Generate an AI Summary</div>
+                <div class="check-sub">Let the AI break down complex topics</div>
+              </div>
+            </a>
+            <a href="chat.html" class="check-item" id="check-quiz">
+              <div class="check-circle"></div>
+              <div class="check-content">
+                <div>Take a Practice Quiz</div>
+                <div class="check-sub">Test your knowledge and see your score</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="feed-card">
+          <h2 class="checklist-title">🕐 Recent Activity</h2>
+          <div id="activity-area">
+            <div style="text-align:center; padding:32px; color:#94a3b8; font-size: 14px;">Loading your activity...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside>
+        <div class="sidebar-title">Quick Actions</div>
+
+        <a href="study-sets.html" class="action-link">
+          <span class="action-link-icon" style="background:#eff6ff; color:#2563eb;">📁</span>
+          <div class="action-link-info">
+            <div>Manage Library</div>
+            <div class="action-link-sub">Organize your files</div>
+          </div>
+          <span class="action-link-arrow">→</span>
+        </a>
+
+        <a href="study-sets.html" class="action-link">
+          <span class="action-link-icon" style="background:#f0fdf4; color:#10b981;">➕</span>
+          <div class="action-link-info">
+            <div>New Study Set</div>
+            <div class="action-link-sub">Start learning something new</div>
+          </div>
+          <span class="action-link-arrow">→</span>
+        </a>
+
+        <a href="chat.html" class="action-link featured">
+          <span class="action-link-icon" style="background:#dbeafe; color:#2563eb;">✨</span>
+          <div class="action-link-info">
+            <div>Chat with AI Tutor</div>
+            <div class="action-link-sub">Get instant help</div>
+          </div>
+          <span class="action-link-arrow">→</span>
+        </a>
+
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="dash-footer">
+    <div><strong>StudyBuddy</strong> &copy; 2025. Aegis Intelligent Learning.</div>
+    <div class="dash-footer-links">
+      <a href="#">Help Center</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </footer>
+
+  <script src="js/theme-manager.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadUser();
+      loadDashboard();
+    });
+
+    async function loadUser() {
+      try {
+        const r = await fetch('php/api/user.php?action=stats');
+        const d = await r.json();
+        if (!d.success) { window.location.href = 'login.html'; return; }
+        
+        const u = d.data;
+        document.getElementById('welcome-name').textContent = u.name.split(' ')[0];
+        document.getElementById('user-avatar').textContent = u.name.charAt(0).toUpperCase();
+
+        // Level & XP
+        document.getElementById('user-level').textContent = u.level;
+        document.getElementById('xp-fraction').textContent = `${u.xp % 1000} / 1000 XP`;
+        document.getElementById('xp-bar').style.width = (u.xp % 1000) / 10 + '%';
+      } catch { window.location.href = 'login.html'; }
+    }
+
+    function signOut() { fetch('php/auth/logout.php').finally(() => window.location.href = 'login.html'); }
+
+    async function loadDashboard() {
+      try {
+        const r = await fetch('php/api/progress.php');
+        const d = await r.json();
+        if (!d.success) return;
+        
+        const s = d.stats;
+        document.getElementById('s-sets').textContent = s.study_sets;
+        document.getElementById('h-sets').textContent = s.study_sets;
+        document.getElementById('s-files').textContent = s.files;
+        document.getElementById('s-quizzes').textContent = s.quizzes_taken || 0;
+        document.getElementById('h-quizzes').textContent = s.quizzes_taken || 0;
+
+        // Checklist
+        if (s.study_sets > 0) document.getElementById('check-sets').classList.add('done');
+        if (s.quizzes_taken > 0) document.getElementById('check-quiz').classList.add('done');
+
+        // Activity
+        const area = document.getElementById('activity-area');
+        if (d.activity && d.activity.length) {
+          const iconMap = {
+            study_set_created: ['📚', 'background:#eff6ff; color:#2563eb;'],
+            file_uploaded: ['📄', 'background:#f5f3ff; color:#7c3aed;'],
+            quiz_completed: ['📝', 'background:#f0fdf4; color:#10b981;'],
+            chat_started: ['💬', 'background:#fffbeb; color:#f59e0b;']
+          };
+          area.innerHTML = d.activity.slice(0, 8).map(a => {
+            const [icon, style] = iconMap[a.action_type] || ['📋', 'background:#eff6ff; color:#2563eb;'];
+            return `<div class="feed-item">
+              <div class="feed-icon" style="${style}">${icon}</div>
+              <div class="feed-info">
+                <div class="feed-msg">${escHtml(a.description)}</div>
+                <div class="feed-time">${timeAgo(a.created_at)}</div>
+              </div>
+            </div>`;
+          }).join('');
+        } else {
+          area.innerHTML = '<div style="text-align:center; padding:32px; color:#94a3b8; font-size:14px;">No activity yet. Start by creating your first study set! 📚</div>';
+        }
+      } catch (err) { console.error('Dashboard load error:', err); }
+
+      // Check AI status
+      try {
+        const hr = await fetch('php/api/ai_proxy.php?action=health');
+        const hd = await hr.json();
+        const pill = document.getElementById('aegis-status');
+        if (hd.status && hd.status !== 'offline') {
+          pill.classList.add('status-active');
+          pill.querySelector('.status-text').textContent = `Aegis: Online (${hd.documents_loaded || 0} docs)`;
+        } else {
+          pill.querySelector('.status-text').textContent = 'Aegis: Offline';
+        }
+      } catch {
+        document.getElementById('aegis-status').querySelector('.status-text').textContent = 'Aegis: Offline';
+      }
+    }
+
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function timeAgo(ts) {
+      const d = Math.floor((Date.now() - new Date(ts)) / 1000);
+      if (d < 60) return 'just now'; if (d < 3600) return Math.floor(d / 60) + 'm ago';
+      if (d < 86400) return Math.floor(d / 3600) + 'h ago'; return Math.floor(d / 86400) + 'd ago';
+    }
+  </script>
+  <script src="ai-tutor/widget.js"></script>
+</body>
+</html>

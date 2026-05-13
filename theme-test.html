@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme Test - AI for Studying</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .test-container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .test-section {
+      margin: 30px 0;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .test-button {
+      margin: 10px 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .status-indicator {
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>Theme System Test Page</h1>
+    
+    <!-- Theme Toggle Test -->
+    <div class="test-section">
+      <h2>Theme Toggle Test</h2>
+      <button class="theme-toggle" id="theme-toggle" data-theme-toggle aria-label="Toggle theme" aria-pressed="false">
+        <span class="theme-toggle-slider">🌙</span>
+      </button>
+      <div id="theme-status" class="status-indicator">Current Theme: <span id="current-theme">Loading...</span></div>
+    </div>
+
+    <!-- Text Visibility Test -->
+    <div class="test-section">
+      <h2>Text Visibility Test</h2>
+      <h3>Heading 3</h3>
+      <p>This is a paragraph of text to test visibility.</p>
+      <span>This is a span element.</span>
+      <div>This is a div element.</div>
+      
+      <h4>Form Elements Test</h4>
+      <input type="text" class="form-input" placeholder="Test input placeholder">
+      <br><br>
+      <button class="btn btn-primary test-button">Primary Button</button>
+      <button class="btn btn-secondary test-button">Secondary Button</button>
+    </div>
+
+    <!-- Card Test -->
+    <div class="test-section dashboard-card">
+      <h3>Card Test</h3>
+      <p>This should be a card with proper theming.</p>
+    </div>
+
+    <!-- Navigation Test -->
+    <div class="test-section">
+      <h2>Navigation Test</h2>
+      <nav>
+        <a href="#" class="nav-link">Home</a>
+        <a href="#" class="nav-link">About</a>
+        <a href="#" class="nav-link">Products</a>
+      </nav>
+    </div>
+
+    <!-- Messages Test -->
+    <div class="test-section">
+      <h2>Messages Test</h2>
+      <div class="error-message">Error message test</div>
+      <div class="success-message">Success message test</div>
+    </div>
+
+    <!-- Debug Info -->
+    <div class="test-section">
+      <h2>Debug Information</h2>
+      <div id="debug-info">
+        <p>Theme Manager Status: <span id="manager-status">Loading...</span></p>
+        <p>System Preference: <span id="system-pref">Loading...</span></p>
+        <p>Saved Preference: <span id="saved-pref">Loading...</span></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme-manager.js"></script>
+  <script>
+    // Test script
+    document.addEventListener('DOMContentLoaded', function() {
+      const themeStatus = document.getElementById('current-theme');
+      const managerStatus = document.getElementById('manager-status');
+      const systemPref = document.getElementById('system-pref');
+      const savedPref = document.getElementById('saved-pref');
+      
+      function updateStatus() {
+        if (window.themeManager) {
+          const info = window.themeManager.getThemeInfo();
+          themeStatus.textContent = info.current;
+          managerStatus.textContent = 'Loaded';
+          systemPref.textContent = info.system;
+          savedPref.textContent = info.saved || 'None';
+        } else {
+          themeStatus.textContent = 'Error';
+          managerStatus.textContent = 'Not loaded';
+        }
+      }
+      
+      // Initial update
+      updateStatus();
+      
+      // Listen for theme changes
+      window.addEventListener('themeChanged', updateStatus);
+      
+      // Test toggle functionality
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          console.log('Toggle clicked');
+          setTimeout(updateStatus, 100);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

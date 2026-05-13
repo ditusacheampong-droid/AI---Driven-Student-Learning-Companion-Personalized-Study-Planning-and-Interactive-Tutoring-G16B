@@ -1,0 +1,5 @@
+{
+  "backend_url": "http://localhost:8000",
+  "updated_at": "2026-05-08T18:57:00Z",
+  "deployment_note": "For production, ensure the Python AI service is running on the same server (localhost:8000) or update this URL to your permanent API endpoint."
+}

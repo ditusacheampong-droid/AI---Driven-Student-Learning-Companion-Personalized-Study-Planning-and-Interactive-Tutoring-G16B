@@ -1,0 +1,508 @@
+/**
+ * Theme System - Dark/Light Mode Styles
+ * Comprehensive theming for all components
+ */
+
+/* ===== Theme Variables ===== */
+:root {
+  /* Light theme (default) */
+  --color-bg: #fafafa;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #f8f9fa;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #666666;
+  --color-text-tertiary: #999999;
+  --color-border: #e5e5e5;
+  --color-border-secondary: #dddddd;
+  --color-blue: #2563eb;
+  --color-blue-dark: #1d4ed8;
+  --color-blue-light: #dbeafe;
+  --color-gold: #f5b942;
+  --color-gold-dark: #e5a830;
+  --color-secondary-btn: #a78bfa;
+  --color-secondary-btn-hover: #8b5cf6;
+  --color-success: #22c55e;
+  --color-success-bg: #dcfce7;
+  --color-error: #ef4444;
+  --color-error-bg: #fef2f2;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-shadow: rgba(0, 0, 0, 0.06);
+  --color-shadow-dark: rgba(0, 0, 0, 0.1);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  
+  /* Theme transition */
+  --theme-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ===== Dark Theme ===== */
+.dark-theme {
+  /* Override variables for dark theme */
+  --color-bg: #0a0a0a;
+  --color-bg-secondary: #1a1a1a;
+  --color-bg-tertiary: #2a2a2a;
+  --color-text: #ffffff;
+  --color-text-secondary: #e0e0e0;
+  --color-text-tertiary: #b0b0b0;
+  --color-border: #333333;
+  --color-border-secondary: #444444;
+  --color-blue: #3b82f6;
+  --color-blue-dark: #2563eb;
+  --color-blue-light: #1e3a8a;
+  --color-gold: #fbbf24;
+  --color-gold-dark: #f59e0b;
+  --color-secondary-btn: #8b5cf6;
+  --color-secondary-btn-hover: #7c3aed;
+  --color-success: #10b981;
+  --color-success-bg: #064e3b;
+  --color-error: #f87171;
+  --color-error-bg: #7f1d1d;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #78350f;
+  --color-shadow: rgba(0, 0, 0, 0.4);
+  --color-shadow-dark: rgba(0, 0, 0, 0.6);
+  --color-overlay: rgba(0, 0, 0, 0.7);
+}
+
+/* ===== Base Theme Styles ===== */
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: var(--theme-transition);
+}
+
+/* ===== Header ===== */
+.header {
+  background: rgba(250, 250, 250, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+  transition: var(--theme-transition);
+}
+
+.dark-theme .header {
+  background: rgba(26, 26, 26, 0.95);
+}
+
+.header.is-scrolled {
+  background: var(--color-bg-secondary);
+  box-shadow: 0 2px 10px var(--color-shadow);
+}
+
+.logo {
+  color: var(--color-text);
+  transition: var(--theme-transition);
+}
+
+.nav-link {
+  color: var(--color-text-secondary);
+  transition: var(--theme-transition);
+}
+
+.nav-link:hover,
+.nav-link:focus {
+  color: var(--color-blue);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  transition: var(--theme-transition);
+}
+
+.btn-primary {
+  background: var(--color-blue);
+  color: white;
+  border: 1px solid var(--color-blue);
+}
+
+.btn-primary:hover {
+  background: var(--color-blue-dark);
+  border-color: var(--color-blue-dark);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-blue);
+  border: 1px solid var(--color-blue);
+}
+
+.btn-secondary:hover {
+  background: var(--color-blue-light);
+  color: var(--color-blue-dark);
+}
+
+.btn-signout {
+  background: var(--color-error);
+  color: white;
+}
+
+.btn-signout:hover {
+  background: #dc2626;
+}
+
+/* ===== Forms ===== */
+.form-input {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition: var(--theme-transition);
+}
+
+.form-input:focus {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.dark-theme .form-input:focus {
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.form-label {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* Fix for placeholder text */
+.form-input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 0.7;
+}
+
+/* ===== Cards ===== */
+.dashboard-card,
+.auth-container,
+.dashboard-header,
+.recent-activity {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 10px var(--color-shadow);
+  transition: var(--theme-transition);
+}
+
+.dashboard-card:hover {
+  box-shadow: 0 4px 20px var(--color-shadow-dark);
+}
+
+.dark-theme .dashboard-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== Icons ===== */
+.card-icon {
+  background: var(--color-bg-tertiary);
+  color: var(--color-blue);
+  transition: var(--theme-transition);
+}
+
+/* ===== Activity Lists ===== */
+.activity-item {
+  border-bottom: 1px solid var(--color-border);
+  transition: var(--theme-transition);
+}
+
+.activity-time {
+  color: var(--color-text-secondary);
+}
+
+/* ===== Messages ===== */
+.error-message {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+.success-message {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
+}
+
+/* ===== Mobile Navigation ===== */
+.mobile-nav-content {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  transition: var(--theme-transition);
+}
+
+.mobile-nav-header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav-link {
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border-secondary);
+  transition: var(--theme-transition);
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+  background: var(--color-bg-tertiary);
+  color: var(--color-blue);
+}
+
+.mobile-nav-footer {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ===== Theme Toggle ===== */
+.theme-toggle {
+  position: relative;
+  width: 60px;
+  height: 30px;
+  background: var(--color-border);
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: var(--theme-transition);
+  outline: none;
+}
+
+.theme-toggle:hover {
+  background: var(--color-border-secondary);
+}
+
+.theme-toggle:focus {
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+}
+
+.theme-toggle-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.dark-theme .theme-toggle-slider {
+  transform: translateX(30px);
+  background: var(--color-bg-tertiary);
+}
+
+.theme-toggle[aria-pressed="true"] .theme-toggle-slider {
+  transform: translateX(30px);
+}
+
+/* ===== Hero Section ===== */
+.hero {
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%);
+  transition: var(--theme-transition);
+}
+
+.hero-title {
+  color: var(--color-text);
+}
+
+.hero-subtitle {
+  color: var(--color-text-secondary);
+}
+
+.hero-circle {
+  background: var(--color-bg-tertiary);
+  border: 2px solid var(--color-border);
+}
+
+/* ===== Sections ===== */
+.section {
+  background: var(--color-bg);
+  transition: var(--theme-transition);
+}
+
+.section-title {
+  color: var(--color-text);
+}
+
+.section-description {
+  color: var(--color-text-secondary);
+}
+
+/* ===== Product Cards ===== */
+.product-card,
+.how-card {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  transition: var(--theme-transition);
+}
+
+.product-card:hover,
+.how-card:hover {
+  box-shadow: 0 4px 20px var(--color-shadow-dark);
+}
+
+/* ===== Footer ===== */
+.footer {
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  transition: var(--theme-transition);
+}
+
+.footer-brand {
+  color: var(--color-text);
+}
+
+/* ===== Password Strength ===== */
+.strength-weak { color: var(--color-error); }
+.strength-medium { color: var(--color-warning); }
+.strength-strong { color: var(--color-success); }
+
+/* ===== Loading States ===== */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ===== Focus Management ===== */
+*:focus {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+.dark-theme *:focus {
+  outline-color: var(--color-blue);
+}
+
+/* ===== Print Styles ===== */
+@media print {
+  .theme-toggle,
+  .menu-toggle {
+    display: none !important;
+  }
+  
+  * {
+    color: black !important;
+    background: white !important;
+    border-color: black !important;
+  }
+}
+
+/* ===== Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== High Contrast ===== */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: #000000;
+    --color-text-secondary: #000000;
+  }
+  
+  .dark-theme {
+    --color-border: #ffffff;
+    --color-text-secondary: #ffffff;
+  }
+}
+
+/* ===== Additional Dark Mode Fixes ===== */
+.dark-theme .auth-container {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+}
+
+.dark-theme .form-input {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+  border-color: var(--color-border-secondary);
+}
+
+.dark-theme .form-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .error-message {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.dark-theme .success-message {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.dark-theme .nav-link {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .nav-link:hover {
+  color: var(--color-blue);
+}
+
+.dark-theme .logo {
+  color: var(--color-text);
+}
+
+.dark-theme .hero-circle-img {
+  opacity: 0.8;
+}
+
+.dark-theme .product-card,
+.dark-theme .how-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+.dark-theme .product-card:hover,
+.dark-theme .how-card:hover {
+  background: var(--color-bg-tertiary);
+}
+
+/* ===== Text Visibility Enhancements ===== */
+.dark-theme h1,
+.dark-theme h2,
+.dark-theme h3,
+.dark-theme h4,
+.dark-theme h5,
+.dark-theme h6 {
+  color: var(--color-text);
+}
+
+.dark-theme p,
+.dark-theme span,
+.dark-theme div {
+  color: var(--color-text);
+}
+
+.dark-theme .section-kicker {
+  color: var(--color-blue);
+}
+
+.dark-theme .product-title,
+.dark-theme .how-title {
+  color: var(--color-text);
+}
+
+.dark-theme .product-tagline,
+.dark-theme .how-text {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-list li,
+.dark-theme .hero-benefits li {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .btn-secondary {
+  color: var(--color-blue);
+  border-color: var(--color-blue);
+}
+
+.dark-theme .btn-secondary:hover {
+  background: var(--color-blue-light);
+  color: white;
+}

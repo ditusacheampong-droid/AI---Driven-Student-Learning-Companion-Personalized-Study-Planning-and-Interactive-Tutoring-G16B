@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Session – StudyBuddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body class="quiz-bg">
+
+  <!-- ── QUIZ ACTIVE VIEW ──────────────────────── -->
+  <div id="quiz-active" class="quiz-container">
+    
+    <header class="quiz-header">
+      <div class="quiz-meta">
+        <span class="quiz-subject" id="subject-label">Loading...</span>
+        <h1 class="quiz-title" id="question-count">Question 1 of ...</h1>
+      </div>
+      <div class="quiz-timer">
+        <span class="timer-icon">⏱️</span>
+        <span id="timer-val">00:00</span>
+      </div>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+
+    <main class="question-card animate-fade">
+      <div class="question-text" id="q-text">
+        Loading your adaptive quiz experience...
+      </div>
+      <div class="options-grid" id="options-container">
+        <!-- Options will be injected here -->
+      </div>
+    </main>
+
+    <aside class="quiz-sidebar">
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">🗺️ Knowledge Map</h3>
+        <div class="km-list" id="knowledge-map">
+          <!-- Topics will be injected here -->
+        </div>
+        <button class="btn-sec" style="width:100%; margin-top:16px; padding:10px; border-radius:10px; font-size:13px; font-weight:600;">Expand Map</button>
+      </div>
+
+      <div class="hint-card" id="ai-hint-box" style="display:none;">
+        <div class="hint-title">✨ Aegis AI Hint</div>
+        <div class="hint-text" id="hint-text">...</div>
+        <button class="hint-btn" onclick="revealHint()">Reveal Hint</button>
+      </div>
+    </aside>
+
+    <footer class="quiz-footer">
+      <button class="skip-btn" onclick="skipQuestion()">⏩ Skip Question</button>
+      <button class="next-btn" id="next-btn" disabled onclick="handleNext()">
+        Next Question <span class="next-icon">→</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- ── QUIZ SUMMARY VIEW ────────────────────── -->
+  <div id="quiz-summary" class="quiz-container" style="display:none; padding-top: 60px;">
+    
+    <div class="quiz-header" style="text-align:center; flex-direction:column; align-items:center; gap:8px;">
+        <h1 class="quiz-title">Quiz Complete!</h1>
+        <p style="color:var(--quiz-text-sec)">Great job! You've completed your study session.</p>
+    </div>
+
+    <div class="summary-container" style="grid-column: 1 / -1;">
+        
+        <!-- Left: Level Up Stats -->
+        <div class="sidebar-card" style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:20px;">
+            <div style="width:80px; height:80px; background:var(--quiz-primary); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; color:white; box-shadow:0 10px 20px rgba(37,99,235,0.2)">🏆</div>
+            <div>
+                <h2 style="font-size:20px; font-weight:700;">Level Up!</h2>
+                <p style="font-size:13px; color:var(--quiz-text-sec)">You've reached <strong>Senior Scholar</strong> status.</p>
+            </div>
+            <div style="width:100%; height:8px; background:var(--quiz-border); border-radius:99px; overflow:hidden;">
+                <div style="width:75%; height:100%; background:var(--quiz-success);"></div>
+            </div>
+            <p style="font-size:11px; font-weight:700; color:var(--quiz-text-sec)">750/1000 XP to Master</p>
+            
+            <button class="btn-pri" style="width:100%; padding:12px; border-radius:12px;" onclick="location='chat.html'">Review Mistakes</button>
+            <button class="btn-sec" style="width:100%; padding:12px; border-radius:12px;" onclick="location='study-sets.html'">Back to Library</button>
+        </div>
+
+        <!-- Center: Mastery Circle -->
+        <div class="mastery-card">
+            <div class="mastery-gauge">
+                <svg class="gauge-svg" width="200" height="200">
+                    <circle class="gauge-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="gauge-fill" id="mastery-fill" cx="100" cy="100" r="90" stroke-dasharray="0 565"></circle>
+                </svg>
+                <div class="gauge-text">
+                    <span class="gauge-val" id="mastery-val">0%</span>
+                    <span class="gauge-lab">Mastery Score</span>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-item">
+                    <span class="stat-val" id="xp-earned">+0</span>
+                    <span class="stat-lab">XP Earned</span>
+                </div>
+                <div style="width:1px; background:var(--quiz-border);"></div>
+                <div class="stat-item">
+                    <span class="stat-val" id="correct-count">0/0</span>
+                    <span class="stat-lab">Correct</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Time Analysis -->
+        <div class="sidebar-card">
+            <h3 class="sidebar-title">⏱️ Time Analysis</h3>
+            <div style="font-size:32px; font-weight:800; margin-bottom:4px;" id="total-time">0m 00s</div>
+            <p style="font-size:13px; color:var(--quiz-success); font-weight:600; margin-bottom:24px;">2m 4s faster than average</p>
+            
+            <div style="height:150px; background:var(--quiz-bg); border-radius:12px; display:flex; align-items:flex-end; padding:10px; gap:8px;">
+                <div style="flex:1; height:40%; background:var(--quiz-primary); border-radius:4px;"></div>
+                <div style="flex:1; height:60%; background:var(--quiz-primary); border-radius:4px;"></div>
+                <div style="flex:1; height:30%; background:var(--quiz-primary); border-radius:4px;"></div>
+                <div style="flex:1; height:80%; background:var(--quiz-primary); border-radius:4px;"></div>
+                <div style="flex:1; height:50%; background:var(--quiz-primary); border-radius:4px;"></div>
+            </div>
+        </div>
+
+        <!-- Bottom: Recommendation -->
+        <div class="recommendation-card">
+            <div class="rec-content">
+                <h3 class="rec-title">AI Tutor Recommendation</h3>
+                <p class="rec-text" id="rec-text">Based on your performance, I've prepared a specialized flashcard set to help you master the topics you struggled with.</p>
+            </div>
+            <button class="rec-btn" onclick="location='chat.html'">Start Lesson</button>
+        </div>
+
+    </div>
+
+  </div>
+
+  <script src="js/quiz.js"></script>
+</body>
+</html>

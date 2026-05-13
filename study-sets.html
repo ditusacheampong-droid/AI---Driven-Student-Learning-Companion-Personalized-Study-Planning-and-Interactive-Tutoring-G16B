@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Sets – StudyBuddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/study-sets.css">
+  <style>
+    /* Modal styles inline to keep CSS file clean */
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.4); backdrop-filter:blur(4px); z-index:1000; display:none; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; animation:fadeIn .2s; }
+    .modal { background:var(--color-bg-secondary); border-radius:20px; width:100%; max-width:600px; box-shadow:0 25px 50px rgba(0,0,0,.25); overflow:hidden; }
+    .modal-header { padding:20px 28px; border-bottom:1px solid var(--color-border); display:flex; justify-content:space-between; align-items:center; }
+    .modal-title { font-size:18px; font-weight:700; color:var(--color-text); }
+    .modal-close { background:none; border:none; font-size:22px; color:var(--color-text-secondary); cursor:pointer; }
+    .modal-body { padding:28px; }
+    .modal-footer { padding:20px 28px; background:var(--color-bg-tertiary); border-top:1px solid var(--color-border); display:flex; justify-content:flex-end; gap:10px; }
+    .form-group { margin-bottom:20px; }
+    .form-label { display:block; font-size:12px; font-weight:700; color:var(--color-text-secondary); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+    .form-input,.form-textarea { width:100%; padding:10px 14px; border:1px solid var(--color-border); border-radius:10px; font-family:inherit; font-size:14px; background:var(--color-bg); color:var(--color-text); transition:border .2s; }
+    .form-input:focus,.form-textarea:focus { border-color:#6366f1; outline:none; box-shadow:0 0 0 3px rgba(99,102,241,.1); }
+    .btn-m { padding:9px 18px; border-radius:10px; font-weight:600; font-size:13px; border:none; cursor:pointer; transition:all .2s; }
+    .btn-pri { background:#6366f1; color:#fff; } .btn-pri:hover { background:#4f46e5; }
+    .btn-sec { background:var(--color-bg); color:var(--color-text-secondary); border:1px solid var(--color-border); } .btn-sec:hover { border-color:#6366f1; }
+    .upload-zone { border:2px dashed var(--color-border); border-radius:14px; padding:32px; text-align:center; cursor:pointer; transition:all .2s; }
+    .upload-zone:hover { border-color:#6366f1; background:rgba(99,102,241,.04); }
+    .file-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--color-bg); border:1px solid var(--color-border); border-radius:10px; margin-bottom:6px; }
+    .file-name { flex:1; font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .toast-container { position:fixed; bottom:24px; right:24px; z-index:2000; }
+    .toast { padding:14px 20px; border-radius:10px; background:#1e293b; color:#fff; font-weight:600; font-size:13px; box-shadow:0 8px 16px rgba(0,0,0,.15); animation:slideUp .3s; margin-top:8px; }
+    .toast-success { border-left:3px solid #10b981; } .toast-error { border-left:3px solid #ef4444; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+  <div class="ss-layout">
+    <!-- Left Icon Sidebar -->
+    <aside class="ss-sidebar">
+      <a href="dashboard.html" class="ss-sidebar-logo">⚡</a>
+      <button class="ss-sidebar-btn" title="Overview" onclick="location='dashboard.html'">📊</button>
+      <button class="ss-sidebar-btn active" title="Library">📚</button>
+      <button class="ss-sidebar-btn" title="AI Assistant" onclick="location='chat.html'">✨</button>
+      <button class="ss-sidebar-btn" title="Analytics" onclick="location='progress.html'">📈</button>
+      <div class="ss-sidebar-spacer"></div>
+      <button class="ss-sidebar-btn" title="Settings">⚙️</button>
+    </aside>
+
+    <!-- Main -->
+    <main class="ss-main">
+      <!-- Top Nav -->
+      <div class="ss-topnav">
+        <div class="ss-topnav-left">
+          <div class="ss-topnav-logo"><span>Study</span>Buddy</div>
+          <div class="ss-topnav-links">
+            <a href="dashboard.html" class="ss-topnav-link">Dashboard</a>
+            <a href="study-sets.html" class="ss-topnav-link active">Study Sets</a>
+            <a href="chat.html" class="ss-topnav-link">AI Tutor</a>
+            <a href="progress.html" class="ss-topnav-link">Progress</a>
+          </div>
+        </div>
+        <div class="ss-topnav-right">
+          <div class="ss-topnav-search">🔍 <input type="text" placeholder="Search resources..."></div>
+          <div class="ss-topnav-avatar" id="user-avatar">?</div>
+          <button class="ss-signout" onclick="signOut()">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="ss-content">
+        <!-- Header -->
+        <div class="ss-content-header">
+          <div>
+            <h1 class="ss-page-title">Study Sets</h1>
+            <p class="ss-page-sub">Manage your learning materials and track your mastery.</p>
+          </div>
+          <button class="ss-create-btn" onclick="openCreateModal()">+ Create New Study Set</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="ss-filters">
+          <div class="ss-tabs">
+            <button class="ss-tab active" data-filter="all">Recent</button>
+            <button class="ss-tab" data-filter="favorites">Favorites</button>
+            <button class="ss-tab" data-filter="completed">Completed</button>
+          </div>
+          <div class="ss-filter-search">🔍 <input type="text" id="search-input" placeholder="Search your sets..."></div>
+          <select class="ss-sort" id="sort-select">
+            <option value="recent">Sort By: Recent</option>
+            <option value="title">Sort By: Title</option>
+            <option value="progress">Sort By: Progress</option>
+          </select>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="ss-grid" id="sets-grid">
+          <div style="grid-column:1/-1; text-align:center; padding:60px;">
+            <div style="width:28px;height:28px;border:3px solid var(--color-border);border-top-color:#6366f1;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto;"></div>
+            <p style="margin-top:14px;color:var(--color-text-secondary);font-size:14px;">Loading your library...</p>
+          </div>
+        </div>
+
+        <!-- Pro Banner -->
+
+
+
+        <!-- Recent Materials -->
+        <div class="ss-recent" id="recent-section" style="display:none;">
+          <div class="ss-recent-header">
+            <div class="ss-recent-title">Recent Materials</div>
+            <a href="#" class="ss-recent-link">View All →</a>
+          </div>
+          <table class="ss-table">
+            <thead><tr><th>Name</th><th>Progress</th><th>Items</th><th>Last Activity</th><th></th></tr></thead>
+            <tbody id="recent-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create/Edit Modal -->
+  <div class="modal-overlay" id="set-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">New Study Set</h2>
+        <button class="modal-close" onclick="closeModal('set-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Set Title</label><input type="text" class="form-input" id="set-title" placeholder="e.g. Physics Final Exam"></div>
+        <div class="form-group"><label class="form-label">Subject</label><input type="text" class="form-input" id="set-subject" placeholder="e.g. Science"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="set-description" rows="3" placeholder="A brief overview..."></textarea></div>
+        <div class="form-group"><label class="form-label">Color Theme</label><div id="color-row" style="display:flex;gap:8px;"></div><input type="hidden" id="set-color" value="#6366f1"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-m btn-sec" onclick="closeModal('set-modal')">Cancel</button>
+        <button class="btn-m btn-pri" onclick="saveSet()" id="save-set-btn">Create Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Manager Modal -->
+  <div class="modal-overlay" id="files-modal">
+    <div class="modal" style="max-width:660px;">
+      <div class="modal-header">
+        <div><h2 class="modal-title" id="fm-title">Manage Files</h2><p style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;" id="fm-subtitle"></p></div>
+        <button class="modal-close" onclick="closeModal('files-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:20px;">
+          <a id="fm-chat" href="chat.html" class="btn-m btn-pri">✨ Chat with AI</a>
+          <a id="fm-quiz" href="#" class="btn-m btn-sec">📝 Take Quiz</a>
+        </div>
+        <div id="file-list" style="max-height:220px;overflow-y:auto;margin-bottom:16px;"></div>
+        <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+          <div style="font-size:36px;margin-bottom:8px;">📁</div>
+          <p style="font-weight:600;font-size:14px;color:var(--color-text);">Click or drag files to upload</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-top:4px;">PDF, PPTX, Images, and more</p>
+          <input type="file" id="file-input" style="display:none" multiple onchange="handleFileSelect(event)">
+        </div>
+        <div id="upload-progress" style="margin-top:16px;display:none;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span id="prog-title" style="font-weight:600;">Processing...</span><span id="prog-perc" style="color:#6366f1;">0%</span></div>
+          <div style="height:5px;background:var(--color-bg-tertiary);border-radius:99px;overflow:hidden;"><div id="prog-fill" style="height:100%;background:#6366f1;width:0%;transition:width .3s;border-radius:99px;"></div></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-m btn-sec" onclick="closeModal('files-modal')">Close</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/theme-manager.js"></script>
+  <script>
+    const COLORS = ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#10b981','#06b6d4','#374151'];
+    const ICONS = ['📘','📗','📙','📕','🧪','📐','💻','🎨','📊','🌍'];
+    let allSets = [], currentSetId = null, editingSetId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadUser(); buildColorPicker(); loadSets();
+      document.getElementById('search-input').addEventListener('input', filterSets);
+      document.getElementById('sort-select').addEventListener('change', filterSets);
+      document.querySelectorAll('.ss-tab').forEach(t => t.addEventListener('click', function() {
+        document.querySelectorAll('.ss-tab').forEach(x => x.classList.remove('active'));
+        this.classList.add('active'); filterSets();
+      }));
+    });
+
+    async function loadUser() {
+      try {
+        const r = await fetch('php/auth/check_session.php'); const d = await r.json();
+        if (!d.success) { location='login.html'; return; }
+        document.getElementById('user-avatar').textContent = d.user.name.charAt(0).toUpperCase();
+      } catch { location='login.html'; }
+    }
+    function signOut() { fetch('php/auth/logout.php').finally(() => location='login.html'); }
+
+    function buildColorPicker() {
+      const row = document.getElementById('color-row');
+      COLORS.forEach(c => {
+        const ch = document.createElement('div');
+        ch.style.cssText = `width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:2px solid transparent;transition:border .2s;`;
+        if(c==='#6366f1') ch.style.borderColor='var(--color-text)';
+        ch.onclick = () => { document.querySelectorAll('#color-row div').forEach(x=>x.style.borderColor='transparent'); ch.style.borderColor='var(--color-text)'; document.getElementById('set-color').value=c; };
+        row.appendChild(ch);
+      });
+    }
+
+    async function loadSets() {
+      try {
+        const r = await fetch('php/api/study-sets.php'); const d = await r.json();
+        allSets = d.success ? d.data : []; renderSets(allSets); renderRecent(allSets);
+      } catch { showToast('Error fetching data','error'); }
+    }
+
+    function filterSets() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+      let filtered = allSets.filter(s => s.title.toLowerCase().includes(q) || (s.subject||'').toLowerCase().includes(q));
+      if(sort==='title') filtered.sort((a,b) => a.title.localeCompare(b.title));
+      renderSets(filtered);
+    }
+
+    function renderSets(sets) {
+      const grid = document.getElementById('sets-grid');
+      if(!sets.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;background:var(--color-bg-secondary);border-radius:16px;border:2px dashed var(--color-border);">
+          <div style="font-size:56px;margin-bottom:14px;">📚</div>
+          <h2 style="font-weight:700;margin-bottom:6px;color:var(--color-text);">Your library is empty</h2>
+          <p style="color:var(--color-text-secondary);margin-bottom:20px;font-size:14px;">Start by creating your first study set!</p>
+          <button class="ss-create-btn" onclick="openCreateModal()">+ Create Set</button></div>`;
+        return;
+      }
+      let html = sets.map((s,i) => {
+        const icon = ICONS[i % ICONS.length];
+        const pct = Math.floor(Math.random()*80+10); // simulated mastery
+        const color = s.color || '#6366f1';
+        return `<div class="ss-card" onclick="openFilesModal(${s.id},'${esc(s.title)}','${esc(s.subject||'')}')">
+          <div class="ss-card-top">
+            <div class="ss-card-icon" style="background:${color}20;color:${color}">${icon}</div>
+            <button class="ss-card-menu" onclick="event.stopPropagation();showCardMenu(${s.id},'${esc(s.title)}')">⋮</button>
+          </div>
+          <div class="ss-card-title">${esc(s.title)}</div>
+          <div class="ss-card-meta">Last studied ${timeAgo(s.updated_at)} · ${s.file_count} files</div>
+          <div class="ss-card-progress"><span>Mastery Progress</span><span>${pct}%</span></div>
+          <div class="ss-progress-bar"><div class="ss-progress-fill" style="width:${pct}%;background:${color}"></div></div>
+          <button class="ss-card-btn" onclick="event.stopPropagation();openFilesModal(${s.id},'${esc(s.title)}','${esc(s.subject||'')}')">Start Learning</button>
+        </div>`;
+      }).join('');
+
+      // AI Card
+      html += `<div class="ss-card ss-ai-card" onclick="location='chat.html'">
+        <div class="ss-ai-badge">AI INTELLIGENCE</div>
+        <div style="font-size:36px;">✨</div>
+        <div class="ss-card-title">Generate Flashcards with AI</div>
+        <div class="ss-card-meta">Upload any PDF or online lecture and Aegis will create study sets for you automatically.</div>
+        <button class="ss-card-btn" onclick="event.stopPropagation();document.getElementById('file-input-global').click()">📤 Upload Now</button>
+      </div>`;
+
+      // New Set Card
+      html += `<div class="ss-card ss-new-card" onclick="openCreateModal()">
+        <div class="ss-new-icon">+</div>
+        <div class="ss-card-title" style="font-size:14px;">New Study Set</div>
+      </div>`;
+
+      grid.innerHTML = html;
+    }
+
+    function renderRecent(sets) {
+      if(!sets.length) return;
+      document.getElementById('recent-section').style.display = 'block';
+      const tbody = document.getElementById('recent-tbody');
+      tbody.innerHTML = sets.slice(0,5).map(s => {
+        const pct = Math.floor(Math.random()*90+5);
+        const color = s.color || '#6366f1';
+        return `<tr>
+          <td><div class="ss-table-name"><span class="ss-table-icon">📄</span>${esc(s.title)}</div></td>
+          <td><div class="ss-table-progress"><div class="ss-table-fill" style="width:${pct}%;background:${color}"></div></div> ${pct}%</td>
+          <td>${s.file_count} Files</td>
+          <td>${timeAgo(s.updated_at)}</td>
+          <td><a class="ss-table-review" onclick="openFilesModal(${s.id},'${esc(s.title)}','${esc(s.subject||'')}')">Review</a></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function showCardMenu(id, title) {
+      const action = prompt(`Choose action for "${title}":\n1 = Edit\n2 = Delete`);
+      if(action==='1') openEditModal(id);
+      if(action==='2') deleteSet(id, title);
+    }
+
+    function openCreateModal() {
+      editingSetId = null;
+      document.getElementById('modal-title').textContent = 'New Study Set';
+      document.getElementById('save-set-btn').textContent = 'Create Set';
+      document.getElementById('set-title').value = '';
+      document.getElementById('set-subject').value = '';
+      document.getElementById('set-description').value = '';
+      openModal('set-modal');
+    }
+    function openEditModal(id) {
+      const s = allSets.find(x => x.id == id); if(!s) return;
+      editingSetId = id;
+      document.getElementById('modal-title').textContent = 'Edit Study Set';
+      document.getElementById('save-set-btn').textContent = 'Save Changes';
+      document.getElementById('set-title').value = s.title;
+      document.getElementById('set-subject').value = s.subject || '';
+      document.getElementById('set-description').value = s.description || '';
+      openModal('set-modal');
+    }
+    async function saveSet() {
+      const title = document.getElementById('set-title').value.trim();
+      if(!title) return showToast('Title is required','error');
+      const body = { title, subject:document.getElementById('set-subject').value.trim(), description:document.getElementById('set-description').value.trim(), color:document.getElementById('set-color').value };
+      if(editingSetId) body.id = editingSetId;
+      const r = await fetch('php/api/study-sets.php',{method:editingSetId?'PUT':'POST',body:JSON.stringify(body)});
+      const d = await r.json();
+      if(d.success) { closeModal('set-modal'); loadSets(); showToast('Saved!'); } else showToast(d.message,'error');
+    }
+    async function deleteSet(id,title) {
+      if(!confirm(`Delete "${title}" and all files?`)) return;
+      const r = await fetch(`php/api/study-sets.php?id=${id}`,{method:'DELETE'}); const d = await r.json();
+      if(d.success) { loadSets(); showToast('Deleted'); }
+    }
+
+    async function openFilesModal(id,title,sub) {
+      currentSetId = id;
+      document.getElementById('fm-title').textContent = title;
+      document.getElementById('fm-subtitle').textContent = sub;
+      document.getElementById('fm-chat').href = `chat.html?set=${id}`;
+      document.getElementById('fm-quiz').href = `quiz.html?set=${id}`;
+      openModal('files-modal'); loadFiles(id);
+    }
+    async function loadFiles(id) {
+      const list = document.getElementById('file-list');
+      list.innerHTML = '<p style="text-align:center;padding:10px;color:var(--color-text-secondary);font-size:13px;">Loading...</p>';
+      const r = await fetch(`php/api/files.php?study_set_id=${id}`); const d = await r.json();
+      if(d.success) {
+        if(!d.data.length) { list.innerHTML='<p style="text-align:center;padding:16px;color:var(--color-text-secondary);font-size:13px;">No files yet.</p>'; return; }
+        const ic = {pdf:'📄',presentation:'📊',document:'📝',image:'🖼️',text:'📃',other:'📎'};
+        list.innerHTML = d.data.map(f => `<div class="file-item"><span style="font-size:20px;">${ic[f.file_type]||'📎'}</span><span class="file-name">${esc(f.original_name)}</span><button style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;" onclick="deleteFile(${f.id})">✕</button></div>`).join('');
+      }
+    }
+    async function handleFileSelect(e) {
+      const files = e.target.files; if(!files.length) return;
+      const pc = document.getElementById('upload-progress'); const pf = document.getElementById('prog-fill'); const pp = document.getElementById('prog-perc'); const pt = document.getElementById('prog-title');
+      pc.style.display='block';
+      for(let i=0;i<files.length;i++){
+        pt.textContent=`Uploading ${files[i].name}...`; const p=((i+1)/files.length)*100; pf.style.width=p+'%'; pp.textContent=Math.round(p)+'%';
+        const fd=new FormData(); fd.append('file',files[i]); fd.append('study_set_id',currentSetId);
+        await fetch('php/api/files.php',{method:'POST',body:fd});
+      }
+      pt.textContent='Upload Complete!';
+      setTimeout(()=>{pc.style.display='none';loadFiles(currentSetId);loadSets();},1200);
+      showToast('Files uploaded!');
+    }
+    async function deleteFile(id) { if(!confirm('Delete file?')) return; await fetch(`php/api/files.php?id=${id}`,{method:'DELETE'}); loadFiles(currentSetId); loadSets(); }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;'); }
+    function timeAgo(ts) { const d=Math.floor((Date.now()-new Date(ts))/1000); if(d<60) return 'just now'; if(d<3600) return Math.floor(d/60)+'m ago'; if(d<86400) return Math.floor(d/3600)+'h ago'; return Math.floor(d/86400)+'d ago'; }
+    function showToast(m,t='success') { const c=document.getElementById('toast-container'); const e=document.createElement('div'); e.className=`toast toast-${t}`; e.textContent=m; c.appendChild(e); setTimeout(()=>e.remove(),3500); }
+  </script>
+  <input type="file" id="file-input-global" style="display:none" multiple>
+</body>
+</html>

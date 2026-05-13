@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>AI for Studying – A Better Learning Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="ai-tutor/widget.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-ai">AI</span><span class="logo-text"> for Studying</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="#products" class="nav-link">Products</a></li>
+          <li><a href="resources.html" class="nav-link">Resources</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" data-theme-toggle aria-label="Toggle theme"
+          aria-pressed="false">
+          <span class="theme-toggle-slider">🌙</span>
+        </button>
+        <a href="login.html" class="btn btn-secondary">Sign In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <button type="button" class="menu-toggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="home" class="hero">
+    <div class="container hero-inner">
+      <section class="hero-content">
+        <h1 class="hero-title">
+          <span>A Better</span>
+          <span>Learning Journey</span>
+          <span>Future Start Here</span>
+        </h1>
+        <p class="hero-subtitle">Level up your learning experience with AI</p>
+        <div class="hero-actions">
+          <a href="#how-it-works" class="btn btn-primary">Start Here</a>
+          <a href="#how-it-works" class="btn btn-secondary">How it Works</a>
+        </div>
+        <ul class="hero-benefits">
+          <li class="hero-benefit-item">Upload slides, PDFs, and notes in seconds</li>
+          <li class="hero-benefit-item">AI answers based only on your content</li>
+          <li class="hero-benefit-item">Designed to work beautifully on any device</li>
+        </ul>
+      </section>
+      <section class="hero-visual" aria-hidden="true">
+        <div class="hero-circle-wrapper">
+          <div class="hero-circle">
+            <img src="assets/stu.jpg" alt="Students collaborating with laptops" class="hero-circle-img" />
+            <span class="hero-circle-accent"></span>
+          </div>
+          <div class="hero-icon hero-icon-cap" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 8L6 18v4h36v-4L24 8z" fill="#1a1a1a" />
+              <path d="M6 22v14c0 2.2 1.8 4 4 4h28c2.2 0 4-1.8 4-4V22H6z" fill="#1a1a1a" />
+              <circle cx="24" cy="12" r="4" fill="#F5B942" />
+              <path d="M24 16v2" stroke="#F5B942" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div class="hero-icon hero-icon-brain" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M24 6c-6 2-10 8-10 14 0 4 2 8 5 10-2 2-4 6-4 10 0 5 4 8 9 8s9-3 9-8c0-4-2-8-4-10 3-2 5-6 5-10 0-6-4-12-10-14z"
+                fill="url(#brain)" opacity="0.9" />
+              <text x="24" y="26" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">STUDY</text>
+              <defs>
+                <linearGradient id="brain" x1="0" y1="0" x2="48" y2="48">
+                  <stop stop-color="#2563eb" />
+                  <stop offset="1" stop-color="#1d4ed8" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="hero-icon hero-icon-book" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 8h8v32h-8c-2.2 0-4-1.8-4-4V12c0-2.2 1.8-4 4-4z" fill="#8B6914" />
+              <path d="M28 8h8c2.2 0 4 1.8 4 4v24c0 2.2-1.8 4-4 4h-8V8z" fill="#A67C00" />
+              <path d="M20 14h8M20 20h8M20 26h6" stroke="#fff" stroke-width="1.2" stroke-opacity="0.6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section id="how-it-works" class="section section-how">
+    <div class="container section-inner">
+      <div class="section-header">
+        <p class="section-kicker">How it works</p>
+        <h2 class="section-title">Turn your study materials into an organized library</h2>
+        <p class="section-description">
+          StudyBuddy helps you manage your slides, notes, and PDFs so you can focus on what matters:
+          <strong>your</strong> learning.
+        </p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <div class="how-step">1</div>
+          <h3 class="how-title">Upload your materials</h3>
+          <p class="how-text">
+            Create a study set for a class, topic, or exam and upload slides, PDFs, or notes in a few clicks.
+          </p>
+        </article>
+        <article class="how-card">
+          <div class="how-step">2</div>
+          <h3 class="how-title">Stay Organized</h3>
+          <p class="how-text">
+            Categorize your files into study sets and track your progress across different subjects.
+          </p>
+        </article>
+        <article class="how-card">
+          <div class="how-step">3</div>
+          <h3 class="how-title">Study Anywhere</h3>
+          <p class="how-text">
+            Access your materials from any device with a dedicated interface optimized for focus and revision.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="products" class="section section-products">
+    <div class="container section-inner">
+      <div class="section-header">
+        <p class="section-kicker">Features</p>
+        <h2 class="section-title">Everything you need to master your courses</h2>
+        <p class="section-description">
+          StudyBuddy is organized into simple tools that work together: upload your study sets,
+          track your learning milestones, and manage your academic assets.
+        </p>
+      </div>
+
+      <div class="products-grid">
+        <article class="product-card">
+          <h3 class="product-title">Study Sets & Uploads</h3>
+          <p class="product-tagline">Bring all your course materials into one clean space.</p>
+          <ul class="product-list">
+            <li>Group slides, PDFs, and notes into named study sets for each course or exam.</li>
+            <li>Upload multiple files at once and see quick stats like file sizes and types.</li>
+            <li>Keep everything synced to your account so you can study from any device.</li>
+          </ul>
+        </article>
+
+        <article class="product-card">
+          <h3 class="product-title">Progress Tracking</h3>
+          <p class="product-tagline">Visualize your academic growth and milestones.</p>
+          <ul class="product-list">
+            <li>Track how many resources you've mastered for each subject.</li>
+            <li>Set study goals and see your consistency over time.</li>
+            <li>Earn XP and level up as you complete your revision sessions.</li>
+          </ul>
+        </article>
+
+        <article class="product-card">
+          <h3 class="product-title">Deep Focus Mode</h3>
+          <p class="product-tagline">An interface built for distraction-free revision.</p>
+          <ul class="product-list">
+            <li>Review your PDF and PowerPoint slides in a premium viewer.</li>
+            <li>Switch between dark and light modes specialized for long study sessions.</li>
+            <li>Organized sidebar allows quick navigation between related topics.</li>
+          </ul>
+        </article>
+
+        <article class="product-card">
+          <h3 class="product-title">Smart Organization</h3>
+          <p class="product-tagline">Never lose a lecture slide again.</p>
+          <ul class="product-list">
+            <li>Search across all your study sets and files instantly.</li>
+            <li>Tag important documents for quick access during exam weeks.</li>
+            <li>Keep a clean history of your most recently accessed materials.</li>
+          </ul>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand"><span class="logo-ai" style="color:var(--primary)">Study</span><span class="logo-text">Buddy</span></p>
+      <p class="footer-text">Built to help students learn faster and more organized.</p>
+    </div>
+  </footer>
+
+  <script src="js/theme-manager.js"></script>
+  <script src="js/main.js"></script>
+  <script src="ai-tutor/widget.js"></script>
+</body>
+
+</html>
