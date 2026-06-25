@@ -4,11 +4,14 @@
 // ============================================================
 require_once '../auth/functions.php';
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
+// Tighten CORS — wildcard + CSRF don't mix
+header('Access-Control-Allow-Origin: ' . ($_SERVER['HTTP_ORIGIN'] ?? ''));
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
+header('Access-Control-Allow-Credentials: true');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit(0); }
+
 
 if (!isLoggedIn()) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit();
@@ -42,6 +45,7 @@ switch ($method) {
 
     // --- CREATE a new study set ---
     case 'POST':
+        verify_csrf_token();
         $body = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $title = trim($body['title'] ?? '');
         $description = trim($body['description'] ?? '');
@@ -70,6 +74,7 @@ switch ($method) {
 
     // --- UPDATE a study set ---
     case 'PUT':
+        verify_csrf_token();
         $body = json_decode(file_get_contents('php://input'), true);
         $id = intval($body['id'] ?? 0);
         $title = trim($body['title'] ?? '');
@@ -89,6 +94,7 @@ switch ($method) {
 
     // --- DELETE a study set ---
     case 'DELETE':
+        verify_csrf_token();
         $id = intval($_GET['id'] ?? 0);
         if (!$id) { echo json_encode(['success' => false, 'message' => 'ID required']); exit(); }
         $stmt = $conn->prepare("DELETE FROM study_sets WHERE id=? AND user_id=?");

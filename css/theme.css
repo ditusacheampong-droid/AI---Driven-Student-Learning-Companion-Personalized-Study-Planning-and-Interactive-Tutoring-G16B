@@ -429,6 +429,160 @@ body {
   border-color: var(--color-error);
 }
 
+/* ===== Dashboard Dark Mode Fixes ===== */
+
+/* Fix hardcoded white backgrounds */
+.dark-theme .checklist-card,
+.dark-theme .feed-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+}
+
+/* Fix hardcoded text colors in dashboard */
+.dark-theme .stat-label,
+.dark-theme .check-content,
+.dark-theme .feed-msg,
+.dark-theme .sidebar-title {
+  color: var(--color-text-secondary);
+}
+
+/* Fix stat values and check content */
+.dark-theme .stat-value {
+  color: var(--color-text);
+}
+
+/* Fix secondary text colors */
+.dark-theme .check-sub,
+.dark-theme .feed-time,
+.dark-theme .action-link-sub {
+  color: var(--color-text-tertiary);
+}
+
+/* Fix borders and dividers */
+.dark-theme .check-item,
+.dark-theme .feed-item {
+  border-bottom-color: var(--color-border);
+}
+
+/* Fix stat card backgrounds */
+.dark-theme .stat-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: var(--color-border);
+}
+
+.dark-theme .stat-card:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-blue);
+}
+
+/* Fix stat icon backgrounds */
+.dark-theme .stat-icon {
+  background: var(--color-bg-tertiary);
+}
+
+/* Fix check circle borders */
+.dark-theme .check-circle {
+  border-color: var(--color-border);
+}
+
+/* Fix loading text */
+.dark-theme [style*="text-align:center"] [style*="color:#94a3b8"],
+.dark-theme .activity-time {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Fix activity feed icons */
+.dark-theme .feed-icon {
+  background: var(--color-bg-tertiary);
+}
+
+/* Fix hero banner text in dashboard */
+.dark-theme .hero-banner {
+  color: #fff;
+}
+
+.dark-theme .hero-text,
+.dark-theme .hero-chip-lab {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Fix action links */
+.dark-theme .action-link {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.dark-theme .action-link:hover {
+  border-color: var(--color-blue);
+  background: var(--color-bg-tertiary);
+}
+
+/* Fix pro card colors */
+.dark-theme .pro-card {
+  color: #fff;
+}
+
+/* Fix footer */
+.dark-theme .dash-footer {
+  border-top-color: var(--color-border);
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .dash-footer a {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .dash-footer a:hover {
+  color: var(--color-blue);
+}
+
+/* ===== Inline Styles Dark Mode Overrides ===== */
+
+/* Level badge in hero section */
+.dark-theme [style*="background: #fbbf24"] {
+  background-color: var(--color-gold) !important;
+  color: var(--color-text) !important;
+}
+
+/* Stat icon backgrounds */
+.dark-theme [style*="background:#eff6ff"],
+.dark-theme [style*="background:#f5f3ff"],
+.dark-theme [style*="background:#f0fdf4"],
+.dark-theme [style*="background:#fffbeb"],
+.dark-theme [style*="background:#dbeafe"] {
+  background-color: var(--color-bg-tertiary) !important;
+}
+
+/* Activity loading text */
+.dark-theme [style*="color:#94a3b8"] {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* User avatar and special elements */
+.dark-theme [style*="background:var(--primary)"] {
+  background: var(--primary) !important;
+}
+
+/* Stat icon colors */
+.dark-theme [style*="color:#2563eb"] {
+  color: var(--color-blue) !important;
+}
+
+.dark-theme [style*="color:#7c3aed"] {
+  color: #a855f7 !important;
+}
+
+.dark-theme [style*="color:#10b981"] {
+  color: var(--color-success) !important;
+}
+
+.dark-theme [style*="color:#f59e0b"] {
+  color: var(--color-warning) !important;
+}
+
 .dark-theme .success-message {
   background: var(--color-success-bg);
   color: var(--color-success);

@@ -174,6 +174,7 @@
   <div class="toast-container" id="toast-container"></div>
 
   <script src="js/theme-manager.js"></script>
+  <script src="js/api.js"></script>
   <script>
     const COLORS = ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#10b981','#06b6d4','#374151'];
     const ICONS = ['📘','📗','📙','📕','🧪','📐','💻','🎨','📊','🌍'];
@@ -181,6 +182,7 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       await loadUser(); buildColorPicker(); loadSets();
+      api.warmup(); // pre-fetch CSRF token
       document.getElementById('search-input').addEventListener('input', filterSets);
       document.getElementById('sort-select').addEventListener('change', filterSets);
       document.querySelectorAll('.ss-tab').forEach(t => t.addEventListener('click', function() {
@@ -211,7 +213,7 @@
 
     async function loadSets() {
       try {
-        const r = await fetch('php/api/study-sets.php'); const d = await r.json();
+        const d = await api.get('php/api/study-sets.php');
         allSets = d.success ? d.data : []; renderSets(allSets); renderRecent(allSets);
       } catch { showToast('Error fetching data','error'); }
     }
@@ -256,7 +258,7 @@
         <div class="ss-ai-badge">AI INTELLIGENCE</div>
         <div style="font-size:36px;">✨</div>
         <div class="ss-card-title">Generate Flashcards with AI</div>
-        <div class="ss-card-meta">Upload any PDF or online lecture and Aegis will create study sets for you automatically.</div>
+        <div class="ss-card-meta">Upload any PDF or online lecture and Kakalika will create study sets for you automatically.</div>
         <button class="ss-card-btn" onclick="event.stopPropagation();document.getElementById('file-input-global').click()">📤 Upload Now</button>
       </div>`;
 
@@ -316,13 +318,14 @@
       if(!title) return showToast('Title is required','error');
       const body = { title, subject:document.getElementById('set-subject').value.trim(), description:document.getElementById('set-description').value.trim(), color:document.getElementById('set-color').value };
       if(editingSetId) body.id = editingSetId;
-      const r = await fetch('php/api/study-sets.php',{method:editingSetId?'PUT':'POST',body:JSON.stringify(body)});
-      const d = await r.json();
+      const d = editingSetId
+        ? await api.put('php/api/study-sets.php', body)
+        : await api.post('php/api/study-sets.php', body);
       if(d.success) { closeModal('set-modal'); loadSets(); showToast('Saved!'); } else showToast(d.message,'error');
     }
     async function deleteSet(id,title) {
       if(!confirm(`Delete "${title}" and all files?`)) return;
-      const r = await fetch(`php/api/study-sets.php?id=${id}`,{method:'DELETE'}); const d = await r.json();
+      const d = await api.del(`php/api/study-sets.php?id=${id}`);
       if(d.success) { loadSets(); showToast('Deleted'); }
     }
 
@@ -337,7 +340,7 @@
     async function loadFiles(id) {
       const list = document.getElementById('file-list');
       list.innerHTML = '<p style="text-align:center;padding:10px;color:var(--color-text-secondary);font-size:13px;">Loading...</p>';
-      const r = await fetch(`php/api/files.php?study_set_id=${id}`); const d = await r.json();
+      const d = await api.get(`php/api/files.php?study_set_id=${id}`);
       if(d.success) {
         if(!d.data.length) { list.innerHTML='<p style="text-align:center;padding:16px;color:var(--color-text-secondary);font-size:13px;">No files yet.</p>'; return; }
         const ic = {pdf:'📄',presentation:'📊',document:'📝',image:'🖼️',text:'📃',other:'📎'};
@@ -351,13 +354,14 @@
       for(let i=0;i<files.length;i++){
         pt.textContent=`Uploading ${files[i].name}...`; const p=((i+1)/files.length)*100; pf.style.width=p+'%'; pp.textContent=Math.round(p)+'%';
         const fd=new FormData(); fd.append('file',files[i]); fd.append('study_set_id',currentSetId);
-        await fetch('php/api/files.php',{method:'POST',body:fd});
+        await api.upload('php/api/files.php', fd);
       }
       pt.textContent='Upload Complete!';
       setTimeout(()=>{pc.style.display='none';loadFiles(currentSetId);loadSets();},1200);
       showToast('Files uploaded!');
     }
-    async function deleteFile(id) { if(!confirm('Delete file?')) return; await fetch(`php/api/files.php?id=${id}`,{method:'DELETE'}); loadFiles(currentSetId); loadSets(); }
+    async function deleteFile(id) { if(!confirm('Delete file?')) return; await api.del(`php/api/files.php?id=${id}`); loadFiles(currentSetId); loadSets(); }
+
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }

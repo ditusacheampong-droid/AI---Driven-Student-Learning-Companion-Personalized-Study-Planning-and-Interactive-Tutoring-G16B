@@ -12,7 +12,7 @@
   // 1. Create Widget HTML (Simplified - No Settings UI)
   const widgetHTML = `
     <div class="ai-widget-container" id="ai-widget">
-      <button class="ai-widget-trigger" id="ai-trigger" title="Chat with Aegis AI">
+      <button class="ai-widget-trigger" id="ai-trigger" title="Chat with Kakalika AI">
         <span>🎓</span>
       </button>
 
@@ -22,7 +22,7 @@
           <div class="ai-header-info">
             <div class="ai-header-icon">⚡</div>
             <div>
-              <h3 class="ai-header-title">Aegis AI Tutor</h3>
+              <h3 class="ai-header-title">Kakalika AI Tutor</h3>
               <div class="ai-header-status">Online</div>
             </div>
           </div>
@@ -37,7 +37,7 @@
         </div>
 
         <!-- Typing Indicator -->
-        <div style="padding: 0 20px;"><div class="ai-typing" id="ai-typing">Aegis is thinking...</div></div>
+        <div style="padding: 0 20px;"><div class="ai-typing" id="ai-typing">Kakalika is thinking...</div></div>
 
         <!-- Input Area -->
         <div class="ai-input-wrapper">
@@ -122,7 +122,7 @@
       .replace(/\n/g, '<br>');
   };
 
-  const showTyping = (show, text = 'Aegis is thinking...') => {
+  const showTyping = (show, text = 'Kakalika is thinking...') => {
     els.typing.textContent = text;
     els.typing.style.display = show ? 'block' : 'none';
     els.messages.scrollTop = els.messages.scrollHeight;

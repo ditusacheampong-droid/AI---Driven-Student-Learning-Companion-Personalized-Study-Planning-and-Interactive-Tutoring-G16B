@@ -39,6 +39,7 @@ switch ($method) {
 
     // --- UPLOAD a file ---
     case 'POST':
+        verify_csrf_token();
         $studySetId = intval($_POST['study_set_id'] ?? 0);
         if (!$studySetId) { echo json_encode(['success' => false, 'message' => 'study_set_id required']); exit(); }
 
@@ -101,12 +102,42 @@ switch ($method) {
             $upd->bind_param("i", $studySetId);
             $upd->execute();
 
+            // Forward to the AI backend if it is available
+            $backendUrl = getBackendUrl();
+            $processed = false;
+            $ch = curl_init($backendUrl . '/upload');
+            // Check mime type
+            $mime = mime_content_type($destPath) ?: 'application/octet-stream';
+            $cfile = new CURLFile($destPath, $mime, $origName);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 30,
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => ['file' => $cfile],
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_SSL_VERIFYPEER => false,
+            ]);
+            $ai_resp = curl_exec($ch);
+            $ai_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($ai_code === 200) {
+                $ai_data = json_decode($ai_resp, true);
+                if (isset($ai_data['success']) && $ai_data['success']) {
+                    $processed = true;
+                    // Update files table to mark it processed
+                    $upd_file = $conn->prepare("UPDATE files SET processed=1 WHERE id=?");
+                    $upd_file->bind_param("i", $fileId);
+                    $upd_file->execute();
+                }
+            }
+
             echo json_encode(['success' => true, 'data' => [
                 'id' => $fileId,
                 'original_name' => $origName,
                 'file_type' => $fileType,
                 'file_size' => $fileSize,
-                'processed' => false
+                'processed' => $processed
             ]]);
         } else {
             unlink($destPath);
@@ -116,6 +147,7 @@ switch ($method) {
 
     // --- DELETE a file ---
     case 'DELETE':
+        verify_csrf_token();
         $fileId = intval($_GET['id'] ?? 0);
         if (!$fileId) { echo json_encode(['success' => false, 'message' => 'id required']); exit(); }
 
@@ -132,4 +164,55 @@ switch ($method) {
         echo json_encode(['success' => true]);
         break;
 }
+
+function getBackendUrl() {
+    $envPath = __DIR__ . '/../../.env';
+    if (file_exists($envPath)) {
+        $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if (empty($line) || strpos($line, '#') === 0) continue;
+            
+            // Parse name and value
+            if (strpos($line, '=') !== false) {
+                list($name, $value) = explode('=', $line, 2);
+                $name = trim($name);
+                $value = trim($value);
+                
+                // Remove quotes if present
+                if (preg_match('/^"([^"]*)"$/', $value, $matches) || preg_match("/^'([^']*)'$/", $value, $matches)) {
+                    $value = $matches[1];
+                }
+                
+                if (!array_key_exists($name, $_SERVER) && !array_key_exists($name, $_ENV)) {
+                    putenv("{$name}={$value}");
+                    $_ENV[$name] = $value;
+                    $_SERVER[$name] = $value;
+                }
+            }
+        }
+    }
+    
+    // 1. Try environment variable
+    $envUrl = getenv('AI_BACKEND_URL');
+    if (!empty($envUrl)) {
+        return rtrim($envUrl, '/');
+    }
+    
+    // 2. Fallback to ai_config.json
+    $configFile = __DIR__ . '/../config/ai_config.json';
+    if (file_exists($configFile)) {
+        $cfg = json_decode(file_get_contents($configFile), true);
+        if (!empty($cfg['backend_url'])) {
+            return rtrim($cfg['backend_url'], '/');
+        }
+    }
+    
+    // 3. System default — use the current host so the app does not require a hard-coded port.
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
+    return rtrim($scheme . '://' . $host, '/');
+}
 ?>
+

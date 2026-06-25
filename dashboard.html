@@ -16,13 +16,41 @@
       --primary-glow: rgba(37, 99, 235, 0.4);
       --glass: rgba(255, 255, 255, 0.75);
       --glass-border: rgba(255, 255, 255, 0.5);
+      --dashboard-bg: #f1f5f9;
+      --dashboard-text: #1e293b;
+      --dashboard-stat-label: #64748b;
+      --dashboard-stat-icon-bg: #eff6ff;
+      --dashboard-card-bg: #ffffff;
+      --dashboard-border: #f1f5f9;
+      --dashboard-secondary-text: #94a3b8;
+    }
+
+    /* Dark mode overrides */
+    .dark-theme {
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.4);
+      --glass: rgba(26, 26, 26, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --dashboard-bg: #0a0a0a;
+      --dashboard-text: #ffffff;
+      --dashboard-stat-label: #e0e0e0;
+      --dashboard-stat-icon-bg: #1e3a5f;
+      --dashboard-card-bg: #1a1a1a;
+      --dashboard-border: #333333;
+      --dashboard-secondary-text: #b0b0b0;
     }
 
     body {
-      background: #f1f5f9;
+      background: var(--dashboard-bg);
       background-image: 
         radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
         radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.05) 0px, transparent 50%);
+    }
+
+    .dark-theme body {
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
     }
 
     .dashboard-container {
@@ -100,8 +128,8 @@
       transition: width 1s ease-out;
     }
 
-    /* Aegis Status Badge */
-    .aegis-status-pill {
+    /* Kakalika Status Badge */
+    .kakalika-status-pill {
       position: absolute;
       top: 20px;
       right: 20px;
@@ -163,9 +191,13 @@
 
     .stat-card:hover {
       transform: translateY(-5px);
-      background: #fff;
+      background: var(--dashboard-card-bg);
       box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
       border-color: var(--primary);
+    }
+
+    .dark-theme .stat-card:hover {
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
     }
 
     .stat-icon {
@@ -179,8 +211,17 @@
       margin-bottom: 8px;
     }
 
-    .stat-label { font-size: 13px; font-weight: 600; color: #64748b; }
-    .stat-value { font-size: 28px; font-weight: 700; color: #1e293b; }
+    .stat-label { 
+      font-size: 13px; 
+      font-weight: 600; 
+      color: var(--dashboard-stat-label);
+    }
+
+    .stat-value { 
+      font-size: 28px; 
+      font-weight: 700; 
+      color: var(--dashboard-text);
+    }
 
     /* LAYOUT: Main + Sidebar */
     .dashboard-main-grid {
@@ -191,21 +232,30 @@
 
     /* CHECKLIST */
     .checklist-card {
-      background: #fff;
+      background: var(--dashboard-card-bg);
       border-radius: 20px;
       padding: 32px;
       box-shadow: var(--shadow);
       margin-bottom: 32px;
+      color: var(--dashboard-text);
     }
 
-    .checklist-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .checklist-title { 
+      font-size: 18px; 
+      font-weight: 700; 
+      margin-bottom: 20px; 
+      display: flex; 
+      align-items: center; 
+      gap: 10px;
+      color: var(--dashboard-text);
+    }
     
     .check-item {
       display: flex;
       align-items: center;
       gap: 16px;
       padding: 16px 0;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--dashboard-border);
       transition: opacity 0.3s;
     }
     .check-item:last-child { border-bottom: none; }
@@ -215,7 +265,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 2px solid #e2e8f0;
+      border: 2px solid var(--dashboard-border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -223,41 +273,17 @@
       flex-shrink: 0;
     }
     .check-item.done .check-circle { background: #10b981; border-color: #10b981; color: #fff; }
-    .check-content { font-size: 14px; font-weight: 500; color: #334155; }
-
-    /* ACTIVITY FEED */
-    .feed-card {
-      background: #fff;
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: var(--shadow);
+    .check-content { 
+      font-size: 14px; 
+      font-weight: 500; 
+      color: var(--dashboard-text);
     }
-
-    .feed-item {
-      display: flex;
-      gap: 14px;
-      padding: 16px 0;
-      border-bottom: 1px solid #f1f5f9;
+    .check-sub { 
+      font-size: 12px; 
+      color: var(--dashboard-secondary-text); 
+      margin-top: 2px; 
+      font-weight: 400; 
     }
-    .feed-item:last-child { border-bottom: none; }
-    
-    .feed-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    
-    .feed-info { flex: 1; }
-    .feed-msg { font-size: 13px; font-weight: 500; color: #1e293b; margin-bottom: 2px; }
-    .feed-time { font-size: 11px; color: #94a3b8; }
-
-    /* QUICK ACTIONS SIDEBAR */
-    .sidebar-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 16px; }
     
     .action-link {
       display: flex;
@@ -369,15 +395,19 @@
   <main class="dashboard-container" style="margin-top: var(--header-height);">
     <!-- HERO SECTION -->
     <div class="hero-banner">
-      <div id="aegis-status" class="aegis-status-pill">
+      <div id="kakalika-status" class="kakalika-status-pill">
         <span class="status-dot"></span>
-        <span class="status-text">Aegis: Initializing...</span>
+        <span class="status-text">Kakalika: Initializing...</span>
       </div>
       <div class="hero-content">
         <div style="display:inline-block; background: #fbbf24; color: #1e293b; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 12px;">LEVEL <span id="user-level">1</span> PLAYER</div>
         <h1 class="hero-title">Welcome back, <span id="welcome-name">Student</span>! ✨</h1>
         <p class="hero-text">Your AI tutor is ready with the latest insights from your study materials. What would you like to master today?</p>
         <div class="hero-stats">
+          <div class="hero-chip" style="background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.5);">
+            <span class="hero-chip-val" id="h-streak" style="color: #fde68a;">🔥 0</span>
+            <span class="hero-chip-lab" style="color: #fde68a;">Day Streak</span>
+          </div>
           <div class="hero-chip">
             <span class="hero-chip-val" id="h-sets">0</span>
             <span class="hero-chip-lab">Sets</span>
@@ -405,6 +435,14 @@
         <rect x="100" y="100" width="80" height="80" rx="16" stroke="white" stroke-width="3"/>
         <circle cx="160" cy="40" r="25" stroke="white" stroke-width="3"/>
       </svg>
+    </div>
+
+    <!-- MOTIVATIONAL QUOTE SECTION -->
+    <div class="motivational-card" style="background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px; margin-bottom: 40px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; overflow: hidden;">
+      <div style="font-size: 24px; margin-bottom: 12px; color: var(--primary);">💡</div>
+      <p id="motivational-text" style="font-size: 16px; font-weight: 500; color: var(--dashboard-text); max-width: 800px; margin: 0 auto; line-height: 1.6; font-style: italic;">"Loading your daily motivation..."</p>
+      <div style="position: absolute; top: -20px; left: -20px; font-size: 100px; opacity: 0.05; color: var(--dashboard-text);">"</div>
+      <div style="position: absolute; bottom: -40px; right: 20px; font-size: 100px; opacity: 0.05; color: var(--dashboard-text);">"</div>
     </div>
 
     <!-- MAIN STATS -->
@@ -509,7 +547,7 @@
 
   <!-- Footer -->
   <footer class="dash-footer">
-    <div><strong>StudyBuddy</strong> &copy; 2025. Aegis Intelligent Learning.</div>
+    <div><strong>StudyBuddy</strong> &copy; 2025. Kakalika Intelligent Learning.</div>
     <div class="dash-footer-links">
       <a href="#">Help Center</a>
       <a href="#">Privacy Policy</a>
@@ -518,10 +556,23 @@
   </footer>
 
   <script src="js/theme-manager.js"></script>
+  <script src="js/api.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       await loadUser();
       loadDashboard();
+
+      // Reload dashboard when user returns from quiz or other pages
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          loadDashboard();
+        }
+      });
+
+      // Also reload on focus
+      window.addEventListener('focus', () => {
+        loadDashboard();
+      });
     });
 
     async function loadUser() {
@@ -534,10 +585,26 @@
         document.getElementById('welcome-name').textContent = u.name.split(' ')[0];
         document.getElementById('user-avatar').textContent = u.name.charAt(0).toUpperCase();
 
-        // Level & XP
+        // Level & XP & Streak
         document.getElementById('user-level').textContent = u.level;
         document.getElementById('xp-fraction').textContent = `${u.xp % 1000} / 1000 XP`;
         document.getElementById('xp-bar').style.width = (u.xp % 1000) / 10 + '%';
+        document.getElementById('h-streak').innerHTML = '🔥 ' + (u.streak || 0);
+
+        // Motivational Speeches Array
+        const motivations = [
+          "Think about where you want to be a year from now. The person you become then is built by the small choices you make today.",
+          "Knowledge compounds like interest. One small concept learned today will multiply in value over your lifetime.",
+          "Time will pass anyway. You can either spend it resting, or investing in your future self. Choose wisely.",
+          "You don't need to be perfect, you just need to be present. Show up for 5 minutes today and let momentum do the rest.",
+          "The hardest part is taking the first step. Tell yourself you'll only study for 2 minutes. Prove to yourself you can start.",
+          "Discipline is choosing between what you want now, and what you want most.",
+          "Every master was once a beginner. Don't be afraid to struggle with new material, it means your brain is growing."
+        ];
+        // Select one deterministically based on current day of year so it changes daily
+        const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+        document.getElementById('motivational-text').textContent = `"${motivations[dayOfYear % motivations.length]}"`;
+
       } catch { window.location.href = 'login.html'; }
     }
 
@@ -555,6 +622,7 @@
         document.getElementById('s-files').textContent = s.files;
         document.getElementById('s-quizzes').textContent = s.quizzes_taken || 0;
         document.getElementById('h-quizzes').textContent = s.quizzes_taken || 0;
+        document.getElementById('s-avg').textContent = (s.avg_score || 0) + '%';
 
         // Checklist
         if (s.study_sets > 0) document.getElementById('check-sets').classList.add('done');
@@ -588,15 +656,15 @@
       try {
         const hr = await fetch('php/api/ai_proxy.php?action=health');
         const hd = await hr.json();
-        const pill = document.getElementById('aegis-status');
+        const pill = document.getElementById('kakalika-status');
         if (hd.status && hd.status !== 'offline') {
           pill.classList.add('status-active');
-          pill.querySelector('.status-text').textContent = `Aegis: Online (${hd.documents_loaded || 0} docs)`;
+          pill.querySelector('.status-text').textContent = `Kakalika: Online (${hd.documents_loaded || 0} docs)`;
         } else {
-          pill.querySelector('.status-text').textContent = 'Aegis: Offline';
+          pill.querySelector('.status-text').textContent = 'Kakalika: Offline';
         }
       } catch {
-        document.getElementById('aegis-status').querySelector('.status-text').textContent = 'Aegis: Offline';
+        document.getElementById('kakalika-status').querySelector('.status-text').textContent = 'Kakalika: Offline';
       }
     }
 

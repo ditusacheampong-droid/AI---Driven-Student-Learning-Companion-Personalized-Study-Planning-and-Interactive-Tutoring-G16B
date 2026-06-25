@@ -11,6 +11,7 @@ $user_id = $_SESSION['user_id'];
 $action = $_GET['action'] ?? '';
 
 if ($action === 'add_xp') {
+    verify_csrf_token(); // CSRF check for state-mutating action
     $data = json_decode(file_get_contents('php://input'), true);
     $xp_to_add = intval($data['xp'] ?? 0);
 

@@ -1,13 +1,13 @@
 # AI Study Platform - Project Report
 
 ## 1. Executive Summary
-The **AI Study Platform** (G16B) is an advanced educational tool designed to leverage Large Language Models (LLMs) to enhance the learning experience. By integrating Google Gemini 1.5 Flash with a robust PHP/MySQL backend, the platform allows students to transform their lecture notes, slides, and textbooks into interactive study aids.
+The **AI Study Platform** (G16B) is an advanced educational tool designed to leverage Large Language Models (LLMs) to enhance the learning experience. By integrating OpenAI with a robust PHP/MySQL backend, the platform allows students to transform their lecture notes, slides, and textbooks into interactive study aids.
 
 ## 2. Technical Stack
 *   **Frontend**: HTML5, Vanilla CSS3 (Custom Design System), JavaScript (ES6+).
 *   **Backend**: PHP 8.1+ (Authentication & API Management).
 *   **Database**: MySQL (Relational data for users, files, study sets, and progress).
-*   **AI Micro-service**: Python (Flask) integrated with Google Gemini 1.5 Flash.
+*   **AI Micro-service**: Python (FastAPI) integrated with OpenAI.
 *   **Deployment**: Local XAMPP environment.
 
 ## 3. Core Features
@@ -35,7 +35,7 @@ graph TD
     WebUI --> PHP[PHP Backend]
     PHP --> DB[(MySQL Database)]
     PHP --> AI[Python AI Service]
-    AI --> Gemini[Google Gemini API]
+    AI --> OpenAI[OpenAI API]
     WebUI --> Assets[Assets/CSS/JS]
 ```
 

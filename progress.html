@@ -198,10 +198,23 @@
     </main>
   </div>
 
+  <script src="js/api.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', async () => {
     await checkAuth();
     loadProgress();
+
+    // Reload progress when user returns from quiz or other pages
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        loadProgress();
+      }
+    });
+
+    // Also reload on focus
+    window.addEventListener('focus', () => {
+      loadProgress();
+    });
   });
 
   async function checkAuth() {

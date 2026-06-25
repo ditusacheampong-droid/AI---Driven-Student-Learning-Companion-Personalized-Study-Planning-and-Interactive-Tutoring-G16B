@@ -10,6 +10,74 @@ if (!isLoggedIn()) {
 }
 
 $userId = $_SESSION['user_id'];
+$method = $_SERVER['REQUEST_METHOD'];
+
+// ── POST: Save quiz result ────────────────────────────────────────────────────
+if ($method === 'POST') {
+    verify_csrf_token(); // CSRF protection for all POST requests
+
+    $action = $_GET['action'] ?? '';
+
+    if ($action === 'save_quiz') {
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+
+        $setId         = intval($body['set_id'] ?? 0);
+        $score         = floatval($body['score'] ?? 0);
+        $correctCount  = intval($body['correct_count'] ?? 0);
+        $totalQ        = intval($body['total_questions'] ?? 0);
+        $timeTaken     = intval($body['time_taken'] ?? 0);
+        $answersJson   = isset($body['answers']) ? json_encode($body['answers']) : null;
+
+        // Clamp score to valid range
+        $score = max(0.0, min(100.0, $score));
+
+        if ($totalQ <= 0) {
+            echo json_encode(['success' => false, 'message' => 'Invalid quiz data']);
+            exit();
+        }
+
+        // Insert quiz result
+        $stmt = $conn->prepare(
+            "INSERT INTO quiz_results (user_id, study_set_id, score, total_questions, correct_answers, time_taken, answers_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        $studySetId = $setId > 0 ? $setId : null;
+        $stmt->bind_param("iidiiis", $userId, $studySetId, $score, $totalQ, $correctCount, $timeTaken, $answersJson);
+
+        if (!$stmt->execute()) {
+            echo json_encode(['success' => false, 'message' => 'Failed to save quiz: ' . $conn->error]);
+            exit();
+        }
+
+        $quizResultId = $conn->insert_id;
+
+        // Log to activity feed
+        $scoreRounded = round($score, 1);
+        $desc = "Scored {$scoreRounded}% on a quiz ({$correctCount}/{$totalQ} correct)";
+        $actStmt = $conn->prepare(
+            "INSERT INTO activity_log (user_id, action_type, description, related_id)
+             VALUES (?, 'quiz_completed', ?, ?)"
+        );
+        $actStmt->bind_param("isi", $userId, $desc, $quizResultId);
+        $actStmt->execute();
+
+        echo json_encode([
+            'success'      => true,
+            'quiz_id'      => $quizResultId,
+            'score'        => $score,
+            'message'      => 'Quiz result saved successfully'
+        ]);
+        exit();
+    }
+
+    // Unknown POST action
+    echo json_encode(['success' => false, 'message' => 'Unknown action']);
+    exit();
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// GET: Dashboard statistics (read-only — no CSRF needed)
+// ─────────────────────────────────────────────────────────────────────────────
+
 
 // --- Study set count ---
 $r = $conn->prepare("SELECT COUNT(*) AS cnt FROM study_sets WHERE user_id=?");

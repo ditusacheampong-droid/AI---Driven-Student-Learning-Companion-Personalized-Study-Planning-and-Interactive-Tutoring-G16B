@@ -16,6 +16,20 @@
   --quiz-hint-bg: #4c1d95;
 }
 
+/* Dark mode overrides */
+.dark-theme {
+  --quiz-primary: #3b82f6;
+  --quiz-primary-dark: #2563eb;
+  --quiz-accent: #a78bfa;
+  --quiz-bg: #0a0a0a;
+  --quiz-card-bg: #1a1a1a;
+  --quiz-border: #333333;
+  --quiz-text: #ffffff;
+  --quiz-text-sec: #e0e0e0;
+  --quiz-success: #10b981;
+  --quiz-hint-bg: #5a2d82;
+}
+
 .quiz-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -56,7 +70,7 @@
 }
 
 .quiz-timer {
-  background: white;
+  background: var(--quiz-card-bg);
   padding: 10px 20px;
   border-radius: 99px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -111,7 +125,7 @@
 }
 
 .option-btn {
-  background: white;
+  background: var(--quiz-card-bg);
   border: 1px solid var(--quiz-border);
   border-radius: 16px;
   padding: 20px 24px;
@@ -388,7 +402,7 @@
 }
 
 .mastery-card {
-  background: white;
+  background: var(--quiz-card-bg);
   border-radius: 24px;
   padding: 40px;
   text-align: center;
@@ -469,7 +483,7 @@
 }
 
 .topic-performance {
-  background: white;
+  background: var(--quiz-card-bg);
   border-radius: 24px;
   padding: 32px;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
@@ -554,5 +568,70 @@
   }
   .summary-container {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .quiz-container {
+    padding: 20px 16px;
+  }
+  .question-card {
+    padding: 32px 24px;
+    gap: 24px;
+  }
+  .question-text {
+    font-size: 20px;
+  }
+  .quiz-title {
+    font-size: 24px;
+  }
+  .mastery-card, .topic-performance, .recommendation-card {
+    padding: 24px;
+  }
+  .recommendation-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  .quiz-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .quiz-container {
+    padding: 16px 12px;
+  }
+  .question-card {
+    padding: 24px 16px;
+  }
+  .option-btn {
+    padding: 16px;
+    gap: 12px;
+  }
+  .option-content {
+    font-size: 15px;
+  }
+  .quiz-footer {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .next-btn {
+    justify-content: center;
+    padding: 14px 20px;
+  }
+  .skip-btn {
+    justify-content: center;
+    padding: 12px;
+  }
+  .mastery-gauge {
+    width: 160px;
+    height: 160px;
+  }
+  .gauge-val {
+    font-size: 36px;
   }
 }

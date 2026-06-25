@@ -1,5 +1,5 @@
 {
-  "backend_url": "http://localhost:8000",
-  "updated_at": "2026-05-08T18:57:00Z",
-  "deployment_note": "For production, ensure the Python AI service is running on the same server (localhost:8000) or update this URL to your permanent API endpoint."
+  "backend_url": "",
+  "updated_at": "2026-05-22T00:00:00Z",
+  "deployment_note": "Leave empty to use same-origin relative endpoints. Configure Apache to proxy AI endpoints (e.g. /chat, /upload) to the Python service or set AI_BACKEND_URL in .env."
 }

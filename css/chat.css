@@ -6,6 +6,12 @@
   width: 220px; flex-shrink: 0; background: #1e1b4b; color: #fff;
   display: flex; flex-direction: column; z-index: 10;
 }
+
+/* Dark mode sidebar */
+.dark-theme .chat-sidebar {
+  background: #0f0e1f;
+}
+
 .sidebar-brand { padding: 20px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .sidebar-brand-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#6366f1,#8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 18px; }
 .sidebar-brand-text { font-weight: 700; font-size: 15px; }
@@ -79,6 +85,21 @@
 .msg-meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; padding: 0 4px; }
 .msg-row.user .msg-meta { text-align: right; }
 
+/* Dark mode message bubbles */
+.dark-theme .msg-row.user .msg-bubble {
+  background: #4c1d95;
+}
+
+.dark-theme .msg-row.bot .msg-avatar { 
+  background: #064e3b; 
+  color: #10b981;
+}
+
+.dark-theme .msg-row.user .msg-avatar {
+  background: #312e81;
+  color: #a78bfa;
+}
+
 /* Structured content inside bot messages */
 .msg-bubble strong { font-weight: 600; }
 .msg-bubble em { font-style: italic; }
@@ -86,6 +107,21 @@
 .msg-card-title { font-size: 13px; font-weight: 600; color: #6366f1; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
 .msg-card ul { padding-left: 18px; margin: 0; }
 .msg-card li { font-size: 13px; margin-bottom: 6px; line-height: 1.5; }
+
+/* Dark mode msg-card */
+.dark-theme .msg-card {
+  background: var(--color-bg-tertiary);
+  border-left-color: #a78bfa;
+}
+
+.dark-theme .msg-card-title {
+  color: #a78bfa;
+}
+
+.dark-theme .msg-card li,
+.dark-theme .msg-card ul {
+  color: var(--color-text);
+}
 
 /* Action Chips */
 .chat-chips { display: flex; gap: 8px; padding: 0 24px 12px; flex-wrap: wrap; }
@@ -95,6 +131,13 @@
   font-weight: 500; color: var(--color-text); cursor: pointer; transition: all .2s;
 }
 .chip:hover { border-color: #6366f1; color: #6366f1; background: #f5f3ff; }
+
+/* Dark mode chips */
+.dark-theme .chip:hover {
+  border-color: #a78bfa;
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.1);
+}
 
 /* Input Bar */
 .chat-input-bar { padding: 12px 24px 16px; border-top: 1px solid var(--color-border); background: var(--color-bg-secondary); }
@@ -107,6 +150,17 @@
   padding: 4px 4px 4px 8px; transition: border .2s;
 }
 .chat-input-row:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.1); }
+
+/* Dark mode input focus */
+.dark-theme .chat-input-row:focus-within {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+}
+
+.dark-theme .typing-ind {
+  color: #a78bfa;
+}
+
 .input-attach {
   width: 38px; height: 38px; border-radius: 10px; border: none; background: none;
   display: flex; align-items: center; justify-content: center; font-size: 18px;
@@ -124,6 +178,16 @@
   cursor: pointer; flex-shrink: 0; transition: all .2s; box-shadow: 0 2px 8px rgba(99,102,241,.3);
 }
 .input-send:hover { background: #4f46e5; transform: scale(1.05); }
+
+/* Dark mode send button */
+.dark-theme .input-send {
+  background: #a78bfa;
+  box-shadow: 0 2px 8px rgba(167, 139, 250, 0.3);
+}
+
+.dark-theme .input-send:hover {
+  background: #8b5cf6;
+}
 
 /* ── Right Document Panel ──────────────────────── */
 .chat-docpanel {

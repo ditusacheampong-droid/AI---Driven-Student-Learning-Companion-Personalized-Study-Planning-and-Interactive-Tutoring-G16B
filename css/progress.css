@@ -1,4 +1,4 @@
-/* Progress Page - Stitch/Aegis Design System */
+/* Progress Page - Stitch/Kakalika Design System */
 :root {
   --color-bg: #f8fafc;
   --color-sidebar: #0f172a;
@@ -12,6 +12,20 @@
   --color-success: #10b981;
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
   --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+}
+
+/* Dark mode overrides */
+.dark-theme {
+  --color-bg: #0a0a0a;
+  --color-sidebar: #050814;
+  --color-card: #1a1a1a;
+  --color-border: #333333;
+  --color-text: #ffffff;
+  --color-text-secondary: #e0e0e0;
+  --color-primary: #8b5cf6;
+  --color-primary-soft: #3d2463;
+  --color-accent: #fb923c;
+  --color-success: #10b981;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

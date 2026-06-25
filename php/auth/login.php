@@ -1,5 +1,6 @@
 <?php
 require_once 'functions.php';
+require_once __DIR__ . '/../api/ai_auto_start.php';
 
 header('Content-Type: application/json');
 
@@ -32,5 +33,15 @@ if (!empty($errors)) {
 
 // Authenticate user
 $result = authenticateUser($email, $password);
+
+if ($result['success']) {
+    // Start the AI backend automatically on successful login if it is not running.
+    $startup = ensureAiBackendRunning();
+    if (!$startup['success']) {
+        // Do not block login because the chat UI may still use fallback mode.
+        error_log('AI backend auto-start failed: ' . $startup['message']);
+    }
+}
+
 echo json_encode($result);
 ?>

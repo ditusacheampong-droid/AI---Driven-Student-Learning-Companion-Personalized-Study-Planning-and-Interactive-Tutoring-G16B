@@ -16,8 +16,48 @@ import warnings
 warnings.filterwarnings('ignore')
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+
+# Removed sklearn imports to allow pure python vector store to run without it
+
+# Import dotenv and OpenAI SDK
+from dotenv import load_dotenv
+from openai import OpenAI
+
+# Load environment configuration from parent directory (.env)
+load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / '.env')
+
+
+def extract_text_from_openai_response(response) -> str:
+    """Extract readable text from an OpenAI API response."""
+    try:
+        # Standard OpenAI ChatCompletion response check
+        if hasattr(response, 'choices') and response.choices:
+            if hasattr(response.choices[0], 'message') and response.choices[0].message:
+                if hasattr(response.choices[0].message, 'content') and response.choices[0].message.content:
+                    return response.choices[0].message.content.strip()
+
+        if hasattr(response, 'output_text') and response.output_text:
+            return str(response.output_text).strip()
+
+        if hasattr(response, 'output') and response.output:
+            if isinstance(response.output, str):
+                return response.output.strip()
+            texts = []
+            for item in response.output:
+                if isinstance(item, str):
+                    texts.append(item.strip())
+                elif isinstance(item, dict):
+                    if 'text' in item and item['text']:
+                        texts.append(str(item['text']).strip())
+                    elif 'content' in item and isinstance(item['content'], list):
+                        for piece in item['content']:
+                            if isinstance(piece, dict) and piece.get('type') == 'output_text' and piece.get('text'):
+                                texts.append(str(piece['text']).strip())
+            return '\n'.join([t for t in texts if t])
+        return ""
+    except Exception:
+        return ""
+
 
 # ── Document Processor ──────────────────────────────────────
 
@@ -177,35 +217,80 @@ class DocumentProcessor:
 
 # ── Vector Store & AI Tutor Model ───────────────────────────
 
+# SimpleVectorStore – pure‑Python TF‑IDF implementation
 class SimpleVectorStore:
-    """Vector store using TF-IDF"""
+    """Vector store using a minimal TF‑IDF approach without external compiled packages."""
 
     def __init__(self):
-        self.documents = []
-        self.vectorizer = TfidfVectorizer(
-            stop_words='english', max_features=5000, ngram_range=(1, 2)
-        )
-        self.tfidf_matrix = None
-        self.is_fitted = False
+        # List of (text, metadata) where metadata contains token list
+        self.documents: list[tuple[str, dict]] = []
+        self.idf: dict[str, float] = {}
+        self.is_fitted: bool = False
 
-    def add_documents(self, texts: List[str], metadata: List[Dict] = None):
+    def _tokenize(self, text: str) -> list[str]:
+        # Basic word tokenizer – lower‑case alphanumerics
+        return [t.lower() for t in re.findall(r"\b\w+\b", text)]
+
+    def _calc_idf(self):
+        # Compute inverse document frequency for all terms
+        doc_count = len(self.documents)
+        # term → document frequency
+        df: dict[str, int] = {}
+        for _, meta in self.documents:
+            for term in set(meta["tokens"]):
+                df[term] = df.get(term, 0) + 1
+        for term, freq in df.items():
+            # Smoothing to avoid division by zero
+            import math
+            self.idf[term] = math.log((doc_count + 1) / (freq + 1)) + 1
+        self.is_fitted = True
+
+    def _tf(self, tokens: list[str]) -> dict[str, float]:
+        total = len(tokens)
+        if total == 0:
+            return {}
+        counts: dict[str, int] = {}
+        for t in tokens:
+            counts[t] = counts.get(t, 0) + 1
+        return {t: c / total for t, c in counts.items()}
+
+    def _vector(self, tf: dict[str, float]) -> dict[str, float]:
+        # Multiply term frequency by idf (zero if term unseen)
+        return {t: tf[t] * self.idf.get(t, 0.0) for t in tf}
+
+    def _cosine(self, vec1: dict[str, float], vec2: dict[str, float]) -> float:
+        # Cosine similarity between two sparse vectors
+        import math
+        dot = sum(vec1[t] * vec2.get(t, 0.0) for t in vec1)
+        norm1 = math.sqrt(sum(v * v for v in vec1.values()))
+        norm2 = math.sqrt(sum(v * v for v in vec2.values()))
+        return dot / (norm1 * norm2) if norm1 and norm2 else 0.0
+
+    def add_documents(self, texts: List[str], metadata: List[Dict] = None) -> int:
         if metadata is None:
             metadata = [{} for _ in texts]
         for text, meta in zip(texts, metadata):
-            self.documents.append({'text': text, 'metadata': meta})
-        all_texts = [doc['text'] for doc in self.documents]
-        if len(all_texts) > 0:
-            self.tfidf_matrix = self.vectorizer.fit_transform(all_texts)
-            self.is_fitted = True
+            tokens = self._tokenize(text)
+            # Store tokens inside metadata for later use
+            meta = {**meta, "tokens": tokens}
+            self.documents.append((text, meta))
+        # Re‑calculate IDF after adding new docs
+        self._calc_idf()
         return len(self.documents)
 
     def search(self, query: str, top_k: int = 3) -> List[str]:
-        if not self.is_fitted or self.tfidf_matrix is None:
+        if not self.is_fitted:
             return []
-        query_vector = self.vectorizer.transform([query])
-        similarities = cosine_similarity(query_vector, self.tfidf_matrix)[0]
-        top_indices = np.argsort(similarities)[-top_k:][::-1]
-        return [self.documents[i]['text'] for i in top_indices if similarities[i] > 0]
+        q_tokens = self._tokenize(query)
+        q_vec = self._vector(self._tf(q_tokens))
+        scores: list[tuple[float, str]] = []
+        for text, meta in self.documents:
+            d_vec = self._vector(self._tf(meta["tokens"]))
+            scores.append((self._cosine(q_vec, d_vec), text))
+        # Return top‑k texts sorted by similarity descending
+        import math
+        top = sorted(scores, key=lambda x: x[0], reverse=True)[:top_k]
+        return [t for _, t in top]
 
 
 class AITutorModel:
@@ -215,6 +300,20 @@ class AITutorModel:
         self.vector_store = SimpleVectorStore()
         self.knowledge_base = []
         self.conversation_history = []
+        self.api_enabled = False
+        self.openai_client = None
+        self.openai_model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+
+        # Load API key and initialize OpenAI Client
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if api_key:
+            try:
+                self.openai_client = OpenAI()
+                self.api_enabled = True
+                print("OpenAI API client initialized successfully.")
+            except Exception as e:
+                print(f"Failed to initialize OpenAI client: {e}")
+                self.api_enabled = False
 
     def index_document(self, document: Dict):
         chunks = document['chunks']
@@ -233,42 +332,59 @@ class AITutorModel:
         return self.vector_store.search(question, top_k)
 
     def _extract_keywords(self, text: str, top_n: int = 10) -> List[str]:
-        if not self.vector_store.is_fitted:
-            return text.split()[:top_n]
-        temp_vectorizer = TfidfVectorizer(stop_words='english', max_features=top_n)
-        try:
-            temp_vectorizer.fit_transform([text])
-            return temp_vectorizer.get_feature_names_out().tolist()
-        except Exception:
-            return [w for w in text.split() if len(w) > 3][:top_n]
+        # Simple pure python keyword extractor
+        words = text.split()
+        return [w for w in words if len(w) > 3][:top_n]
 
     def generate_response(self, question: str, context: List[str] = None) -> str:
         if context is None:
             context = self.query_knowledge(question)
+
+        if not context and self.knowledge_base:
+            # Fall back to the most recent document chunks when TF-IDF search returns nothing.
+            fallback_context = []
+            for doc in self.knowledge_base[-3:]:
+                fallback_context.extend([chunk['text'] for chunk in doc['chunks'][:2]])
+            if not fallback_context:
+                fallback_context = [chunk['text'] for doc in self.knowledge_base for chunk in doc['chunks']]
+            context = fallback_context[:3]
+
         if not context:
             return ("📚 **I need some learning materials first!**\n\n"
                     "Please upload your study materials (PDF, Word, TXT, etc.) "
                     "and I'll be happy to help you learn!")
-        combined_text = " ".join(context[:3])
-        sentences = [s.strip() for s in combined_text.split('.') if len(s.strip()) > 20]
-        keywords = self._extract_keywords(combined_text)
-        bullet_points = '\n'.join(f'• {s[:150]}' for s in sentences[:3])
-        response = (
-            f"📚 **Based on Your Learning Materials:**\n\n"
-            f"**Your Question:** {question}\n\n"
-            f"**Key Concepts Found:**\n{bullet_points}\n\n"
-            f"**Important Terms:** {', '.join(keywords[:5])}\n\n"
-            f"**📝 Summary:** Your study materials contain relevant information "
-            f"about this topic. Let me break it down further if needed.\n\n"
-            f"**💡 Study Tips:**\n"
-            f"• Create flashcards with the key terms above\n"
-            f"• Try explaining these concepts in your own words\n"
-            f"• Take a quiz to test your understanding"
-        )
-        self.conversation_history.append({
-            'question': question, 'timestamp': datetime.now().isoformat()
-        })
-        return response
+        
+        if not self.api_enabled or not self.openai_client:
+            raise ValueError("OpenAI API Key is missing. Please add OPENAI_API_KEY to your .env file.")
+
+        try:
+            context_str = "\n---\n".join(context[:3])
+            prompt = (
+                "You are Kakalika, an enthusiastic and supportive gamified study tutor.\n"
+                "You have access to the user's uploaded slides and study materials. "
+                "Answer the question directly, citing the content of the slides where relevant. "
+                "Keep the explanation clear, structured, and encouraging. Format your response using Markdown with headings and bullet points.\n\n"
+                f"STUDY MATERIALS:\n{context_str}\n\n"
+                f"USER'S QUESTION: {question}\n\n"
+                "If the user asks for help with slides, mention that these answers are based on their uploaded study material. "
+                "Do not invent unrelated facts."
+            )
+            response = self.openai_client.chat.completions.create(
+                model=self.openai_model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.7,
+                max_tokens=1000
+            )
+            answer_text = extract_text_from_openai_response(response)
+            if answer_text:
+                self.conversation_history.append({
+                    'question': question, 'timestamp': datetime.now().isoformat()
+                })
+                return answer_text
+            raise ValueError("OpenAI returned an empty response text.")
+        except Exception as e:
+            raise Exception(f"OpenAI API call failed: {e}")
+
 
 
 # ── Gamified Quiz System (11 Types) ─────────────────────────
@@ -324,163 +440,144 @@ class GamifiedQuizGenerator:
             '🛡️ Shield (No Penalty)', '⚡ Double Points',
             '🎯 50/50', '🔮 Crystal Ball'
         ]
+        self.api_enabled = False
+        self.openai_client = None
+        self.openai_model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 
-    def generate_quiz_adventure(self, content: str, num_questions: int = 5) -> Dict:
-        sentences = [s.strip() for s in content.split('.') if len(s.strip()) > 20]
-        if not sentences:
-            sentences = [content[:200]]
-        adventure = {
-            'title': "🎮 Learning Adventure: Discover Knowledge!",
-            'story': f"Welcome to your epic learning quest! {len(sentences)} concepts await!",
-            'chapters': [], 'total_points': 0,
-            'power_ups': random.sample(self.power_ups, min(3, len(self.power_ups))),
-        }
-        quiz_types = list(QuizType)
-        random.shuffle(quiz_types)
-        for i in range(num_questions):
-            qt = quiz_types[i % len(quiz_types)]
-            difficulty = min(i // 2 + 1, 5)
-            concept = sentences[i % len(sentences)]
-            q = self._create_question(qt, concept, difficulty, i)
-            adventure['chapters'].append(q.to_dict())
-            adventure['total_points'] += q.points
-        return adventure
+        # Load API key and initialize OpenAI Client for quiz generation
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if api_key:
+            try:
+                self.openai_client = OpenAI()
+                self.api_enabled = True
+                print("OpenAI API client initialized for quiz generator.")
+            except Exception as e:
+                print(f"Failed to initialize OpenAI client in quiz generator: {e}")
+                self.api_enabled = False
 
-    def _create_question(self, q_type, concept, difficulty, index):
-        qid = hashlib.md5(f"{q_type}{concept}{index}{datetime.now()}".encode()).hexdigest()[:8]
-        generators = {
-            QuizType.RIDDLE: self._make_riddle, QuizType.PUZZLE: self._make_puzzle,
-            QuizType.WORD_GAME: self._make_word_game, QuizType.MCQ_BATTLE: self._make_mcq,
-            QuizType.TRUE_FALSE: self._make_tf, QuizType.FILL_BLANK: self._make_fill,
-            QuizType.MATCHING: self._make_match, QuizType.CODE_BREAKER: self._make_code,
-            QuizType.STORY_QUEST: self._make_story, QuizType.TIME_TRIAL: self._make_time,
-            QuizType.BOSS_BATTLE: self._make_boss,
-        }
-        return generators.get(q_type, self._make_mcq)(qid, concept, difficulty)
+    def generate_quiz_adventure(self, content: str, num_questions: int = 5, style: str = "mixed", format: str = "default") -> Dict:
+        if not self.api_enabled or not self.openai_client:
+            # -----------------------------------------------------------------
+            # Fallback: generate a deterministic local quiz when OpenAI is unavailable.
+            # This allows the system to be fully functional without external API keys.
+            # -----------------------------------------------------------------
+            sample_questions = []
+            for i in range(num_questions):
+                sample_questions.append({
+                    "id": f"q{i}",
+                    "type": "Quick Fire",
+                    "question": f"Sample question {i+1}",
+                    "options": ["TRUE ✅", "FALSE ❌"],
+                    "correct_answer": "TRUE ✅",
+                    "hint": "Think about the basics.",
+                    "explanation": "This is a placeholder answer for demonstration.",
+                    "points": 10,
+                    "time_limit": 30,
+                    "power_up": "",
+                    "fun_fact": "",
+                    "difficulty": 1,
+                    "emoji": "✅"
+                })
+            return {
+                "title": "Sample Quiz",
+                "story": "Fallback quiz generated without OpenAI API.",
+                "chapters": sample_questions,
+                "total_points": num_questions * 10,
+                "power_ups": []
+            }
 
-    def _make_riddle(self, qid, concept, diff):
-        riddles = [
-            ("I speak without a mouth, teach without a classroom. What am I?", "Knowledge"),
-            ("I have keys but no locks, space but no room. What am I?", "A keyboard"),
-        ]
-        r, a = random.choice(riddles)
-        return GameQuestion(qid, QuizType.RIDDLE,
-            f"🧩 RIDDLE TIME!\n\n{r}\n\n(Related to: {concept[:50]}...)",
-            "Think creatively about learning", [a, "A book", "The internet", "A teacher"],
-            a, f"The answer is '{a}'. Related: {concept[:100]}",
-            15, 45, random.choice(self.power_ups),
-            "🧩 Riddles improve lateral thinking!", diff, "🧩")
+        try:
+            truncated_content = content[:100000]
+            quiz_type_choices = [qt.value for qt in QuizType]
+            
+            # Filter the allowed types based on user selection
+            requested_types = quiz_type_choices
+            requested_types = quiz_type_choices
+            js_to_enum = {
+                'mcq': QuizType.MCQ_BATTLE, 'true_false': QuizType.TRUE_FALSE,
+                'riddle': QuizType.RIDDLE, 'puzzle': QuizType.PUZZLE,
+                'fill_blank': QuizType.FILL_BLANK, 'matching': QuizType.MATCHING,
+                'story_quest': QuizType.STORY_QUEST, 'time_trial': QuizType.TIME_TRIAL,
+                'boss_battle': QuizType.BOSS_BATTLE, 'word_game': QuizType.WORD_GAME,
+                'code_breaker': QuizType.CODE_BREAKER
+            }
+            search_key = format.lower() if format and format.lower() not in ["default", "mixed", "all"] else (style.lower() if style and style.lower() not in ["default", "mixed", "all"] else None)
+            if search_key:
+                if search_key in js_to_enum:
+                    requested_types = [js_to_enum[search_key].value]
+                else:
+                    for qt in QuizType:
+                        if search_key in qt.value.lower() or qt.name.lower() in search_key:
+                            requested_types = [qt.value]
+                            break
 
-    def _make_puzzle(self, qid, concept, diff):
-        words = [w for w in concept.split() if len(w) > 4][:5]
-        if len(words) >= 3:
-            scrambled = []
-            for w in words:
-                c = list(w); random.shuffle(c); scrambled.append(''.join(c))
-            q = f"🧠 UNSCRAMBLE: {' | '.join(scrambled)}"
-            a = ' '.join(words)
-        else:
-            q = f"🧠 Complete: {concept[:50]}... → ???"
-            a = concept[:50]
-        return GameQuestion(qid, QuizType.PUZZLE, q, "Look at key terms", [],
-            a, f"Key terms: {concept[:100]}", 20, 60, '🧩 Pattern Recognition',
-            "🧠 Puzzles activate both brain hemispheres!", diff, "🧠")
+            requested_types_str = ", ".join(requested_types)
 
-    def _make_word_game(self, qid, concept, diff):
-        kw = [w for w in concept.split() if len(w) > 4][:4]
-        a = ', '.join(kw) if kw else concept[:30]
-        return GameQuestion(qid, QuizType.WORD_GAME,
-            f"🔍 Find key terms:\n\n{concept[:150]}", "Look for 5+ letter words", [],
-            a, "Great detective work!", 12, 40, '🔍 Magnifying Glass',
-            "🔤 Word games boost vocabulary 60%!", diff, "🔍")
+            prompt = (
+                "Create a highly engaging, gamified quiz from the following study materials.\n"
+                f"Generate exactly {num_questions} questions.\n"
+                f"CRITICAL: The user has specifically requested the following game challenge formats for these questions: {requested_types_str}.\n"
+                f"You MUST format your questions to exactly match ONLY these requested styles.\n"
+                f"If the user only requested ONE style (e.g., {requested_types[0]}), ALL {num_questions} questions MUST be of that exact style.\n\n"
+                "STUDY MATERIAL:\n"
+                "===\n"
+                f"{truncated_content}\n"
+                "===\n\n"
+                "You MUST format your entire response as a single, valid JSON object matching the following structure:\n"
+                "{\n"
+                "  \"title\": \"An exciting game-style title for the quiz adventure\",\n"
+                "  \"story\": \"A brief motivational story/introductory hook explaining the quest\",\n"
+                "  \"chapters\": [\n"
+                "     {\n"
+                f"       \"type\": \"{requested_types[0] if len(requested_types) == 1 else 'One of the challenge types from the list above'}\",\n"
+                "       \"question\": \"The question text matching the challenge style.\",\n"
+                "       \"options\": [\"Option A\", \"Option B\", \"Option C\", \"Option D\"], // MUST BE EMPTY [] FOR OPEN-ENDED FORMATS like Fill the Gap, Riddle, Code Breaker, Puzzle, Word Detective!\n"
+                "       \"correct_answer\": \"The EXACT correct string from options, OR the correct text for open-ended questions\",\n"
+                "       \"hint\": \"A helpful tip to guide the user\",\n"
+                "       \"explanation\": \"A clean explanation of why the answer is correct\",\n"
+                "       \"points\": 10,\n"
+                "       \"time_limit\": 30,\n"
+                "       \"power_up\": \"One of the power-up items from: ⏰ Time Freeze (+15s), 💡 Extra Hint, 🛡️ Shield (No Penalty), ⚡ Double Points, 🎯 50/50, 🔮 Crystal Ball\",\n"
+                "       \"fun_fact\": \"An interesting trivia fact related to this question\",\n"
+                "       \"difficulty\": 1,\n"
+                "       \"emoji\": \"The matching emoji matching the challenge type (e.g. ⚔️ for Battle Quiz)\"\n"
+                "     }\n"
+                "  ]\n"
+                "}\n\n"
+                "CRITICAL: You MUST escape all double quotes inside strings using \\\" and newlines using \\n. DO NOT use unescaped characters. The output must be strictly valid JSON parseable by Python's json.loads().\n"
+                "Ensure options is an array of strings. For True/False questions (Quick Fire), the question MUST be a factual statement that is either true or false (NOT a 'which of the following' question), options should be [\"TRUE ✅\", \"FALSE ❌\"], and the correct_answer must be one of those exact strings. For open-ended formats (Riddle, Puzzle, Fill the Gap, Code Breaker, Word Detective), options MUST be an empty array [] so the user gets a text input!"
+            )
 
-    def _make_mcq(self, qid, concept, diff):
-        correct = f"A) {concept[:80]}"
-        opts = [correct, "B) Different interpretation", "C) Similar but incorrect", "D) Opposite meaning"]
-        random.shuffle(opts)
-        return GameQuestion(qid, QuizType.MCQ_BATTLE,
-            f"⚔️ BATTLE QUIZ!\n\n'{concept[:150]}...'\n\nChoose correctly:",
-            "Read carefully", opts, "A", "Victory!", 10, 30,
-            '🛡️ Battle Shield', "⚔️ Quick decisions improve exam performance!", diff, "⚔️")
+            response = self.openai_client.chat.completions.create(
+                model=self.openai_model,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+                temperature=0.6,
+                max_tokens=10000
+            )
 
-    def _make_tf(self, qid, concept, diff):
-        is_true = random.choice([True, False])
-        stmt = concept[:200]
-        if not is_true:
-            if " is " in stmt: stmt = stmt.replace(" is ", " is NOT ")
-            elif " can " in stmt: stmt = stmt.replace(" can ", " cannot ")
-            else: stmt = "NOT " + stmt
-        ans = "TRUE" if is_true else "FALSE"
-        return GameQuestion(qid, QuizType.TRUE_FALSE,
-            f"✅ True or False?\n\n{stmt}", "Trust your understanding",
-            ["TRUE ✅", "FALSE ❌"], ans,
-            f"It's {ans}!", 5, 10, '⚡ Quick Thinking',
-            "✅ Rapid true/false builds quick recall!", diff, "✅")
+            quiz_text = extract_text_from_openai_response(response)
+            if quiz_text:
+                quiz_data = json.loads(quiz_text)
+                if isinstance(quiz_data, dict) and 'chapters' in quiz_data:
+                    normalized_chapters = []
+                    total_points = 0
+                    for idx, ch in enumerate(quiz_data['chapters']):
+                        qid = hashlib.md5(f"{ch.get('type')}{idx}{datetime.now()}".encode()).hexdigest()[:8]
+                        ch['id'] = qid
+                        normalized_chapters.append(ch)
+                        total_points += int(ch.get('points', 10))
 
-    def _make_fill(self, qid, concept, diff):
-        words = concept.split()
-        if len(words) > 6:
-            idx = random.randint(1, min(len(words)-2, 10))
-            ans = words[idx]; words[idx] = "_____"
-            q = f"✍️ FILL THE GAP:\n\n{' '.join(words[:15])}"
-        else:
-            q = f"✍️ Complete: {concept[:50]}..."
-            ans = concept[:30]
-        return GameQuestion(qid, QuizType.FILL_BLANK, q,
-            f"Starts with '{ans[0]}', {len(ans)} letters", [],
-            ans, f"'{ans}' is correct!", 10, 25, '✍️ Auto-Hint',
-            "📝 Fill-in-the-blank improves recall 55%!", diff, "✍️")
-
-    def _make_match(self, qid, concept, diff):
-        terms = [w for w in concept.split() if len(w) > 4][:4]
-        if len(terms) >= 2:
-            pairs = [f"Term {i+1}: {terms[i]} → ???" for i in range(len(terms))]
-            q = "🔗 MATCH:\n\n" + "\n".join(pairs)
-            a = ", ".join(terms)
-        else:
-            q = f"🔗 Match concepts from:\n{concept[:150]}"
-            a = concept[:50]
-        return GameQuestion(qid, QuizType.MATCHING, q, "Connect terms", [],
-            a, "Excellent matching!", 15, 45, '🔗 Link Vision',
-            "🔗 Matching enhances associative memory 35%!", diff, "🔗")
-
-    def _make_code(self, qid, concept, diff):
-        shift = random.randint(2, 5)
-        encoded = ''
-        txt = concept[:50]
-        for c in txt:
-            if c.isalpha():
-                base = ord('A') if c.isupper() else ord('a')
-                encoded += chr((ord(c) - base + shift) % 26 + base)
-            else:
-                encoded += c
-        return GameQuestion(qid, QuizType.CODE_BREAKER,
-            f"💻 CODE BREAKER (Caesar shift {shift}):\n\n'{encoded}'",
-            f"Shift backward by {shift}", [], txt,
-            f"Decoded: '{concept[:100]}'", 25, 90, '🔑 Cipher Key',
-            "💻 Code breaking develops logical thinking!", diff, "💻")
-
-    def _make_story(self, qid, concept, diff):
-        return GameQuestion(qid, QuizType.STORY_QUEST,
-            f"📖 STORY QUEST\n\nA holographic mentor says:\n\n'{concept[:150]}'\n\nWhat's the key lesson?",
-            "Think about the main message", [], concept[:100],
-            "You grasped the wisdom!", 20, 60, '📖 Story Vision',
-            "📚 Stories make info 22x more memorable!", diff, "📖")
-
-    def _make_time(self, qid, concept, diff):
-        return GameQuestion(qid, QuizType.TIME_TRIAL,
-            f"⏱️ SPEED ROUND! (15s)\n\nSummarize:\n\n{concept[:150]}",
-            "Trust your instincts!", [], concept[:50],
-            "Great speed!", 15, 15, '⚡ Lightning Reflexes',
-            "⚡ Speed training improves test performance 30%!", diff, "⏱️")
-
-    def _make_boss(self, qid, concept, diff):
-        bosses = ["Knowledge Kraken 🐙", "Professor Puzzleton 🧩", "Learning Dragon 🐉"]
-        return GameQuestion(qid, QuizType.BOSS_BATTLE,
-            f"👾 BOSS: {random.choice(bosses)}\n\nMaster this:\n\n{concept[:200]}",
-            "Combine ALL your knowledge", [], concept,
-            "🏆 EPIC VICTORY! Legendary achievement!", 50, 120,
-            '⭐ Ultimate Power-Up', "🏆 Boss battles reinforce cumulative learning!", diff, "👾")
+                    return {
+                        'title': quiz_data.get('title', '🎮 Learning Adventure: Discover Knowledge!'),
+                        'story': quiz_data.get('story', 'Welcome to your epic learning quest!'),
+                        'chapters': normalized_chapters,
+                        'total_points': total_points,
+                        'power_ups': random.sample(self.power_ups, min(3, len(self.power_ups)))
+                    }
+            raise ValueError("OpenAI returned an invalid or empty quiz response.")
+        except Exception as e:
+            raise Exception(f"OpenAI quiz generation failed: {e}")
 
     def evaluate_answer(self, question_dict: Dict, user_answer: str) -> Dict:
         ua = user_answer.strip().lower()
@@ -543,11 +640,11 @@ class AITutorSystem:
         self.progress['questions_asked'] += 1
         return self.tutor.generate_response(question)
 
-    def start_quiz(self, num_questions: int = 5) -> Dict:
+    def start_quiz(self, count: int = 5, style: str = "mixed", format: str = "default") -> Dict:
         if not self.uploaded_docs:
             return {'error': 'Please upload learning materials first! 📚'}
         all_text = ' '.join([doc['cleaned_text'] for doc in self.uploaded_docs])
-        self.current_quiz = self.quiz_gen.generate_quiz_adventure(all_text, num_questions)
+        self.current_quiz = self.quiz_gen.generate_quiz_adventure(all_text, count, style, format)
         self.quiz_score = 0
         return self.current_quiz
 

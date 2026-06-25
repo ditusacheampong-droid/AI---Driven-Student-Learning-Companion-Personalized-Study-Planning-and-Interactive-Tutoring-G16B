@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    xp INT DEFAULT 0,
+    level INT DEFAULT 1,
+    streak INT DEFAULT 0,
+    last_active_date DATE DEFAULT NULL,
     avatar_url VARCHAR(500) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -127,6 +131,6 @@ CREATE TABLE IF NOT EXISTS activity_log (
 -- ------------------------------------------------------------
 -- Sample test user (password: test123)
 -- ------------------------------------------------------------
-INSERT INTO users (name, email, password) VALUES
-('Test User', 'test@aistudying.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi')
+INSERT INTO users (name, email, password, xp, level, streak) VALUES
+('Test User', 'test@aistudying.com', '$2y$10$GDYazkssCLckn/vsFMSj5eI/x4jm9hP6aXlv7cJgBo.LQPGiCk2KW', 0, 1, 0)
 ON DUPLICATE KEY UPDATE name = VALUES(name);

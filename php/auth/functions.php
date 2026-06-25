@@ -1,6 +1,23 @@
 <?php
+// ============================================================
+// Core Auth Functions
+// ============================================================
+
+// Harden session before starting it
+ini_set('session.cookie_httponly', 1);   // JS cannot access the cookie
+ini_set('session.cookie_samesite', 'Strict'); // No cross-site sends
+ini_set('session.use_strict_mode', 1);   // Reject unknown session IDs
+ini_set('session.gc_maxlifetime', 86400); // 24-hour session lifetime
+
+// Only set Secure flag when serving over HTTPS (safe for local dev too)
+if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
+    ini_set('session.cookie_secure', 1);
+}
+
 session_start();
 require_once '../config/database.php';
+require_once '../config/csrf.php';
+
 
 // Helper functions
 function sanitizeInput($data) {
@@ -35,11 +52,54 @@ function requireLogin() {
 
 function getUserById($userId) {
     global $conn;
-    $stmt = $conn->prepare("SELECT id, name, email, xp, level, streak, created_at FROM users WHERE id = ?");
+    // Fallback to avoid crashes if last_active_date hasn't been added to the database yet
+    $stmt = $conn->prepare("SELECT id, name, email, xp, level, streak, last_active_date, created_at FROM users WHERE id = ?");
+    if (!$stmt) {
+        $stmt = $conn->prepare("SELECT id, name, email, xp, level, streak, created_at FROM users WHERE id = ?");
+    }
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
     return $result->fetch_assoc();
+}
+
+function updateUserStreak($userId) {
+    global $conn;
+    $stmt = $conn->prepare("SELECT streak, last_active_date FROM users WHERE id = ?");
+    if (!$stmt) {
+        // Column probably doesn't exist yet, gracefully exit
+        return;
+    }
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+
+    if (!$row) return;
+
+    $today = date('Y-m-d');
+    $lastActive = $row['last_active_date'];
+
+    if ($lastActive === $today) {
+        // Already active today
+        return;
+    }
+
+    $yesterday = date('Y-m-d', strtotime('-1 day'));
+    
+    if ($lastActive === $yesterday) {
+        // Streak continues
+        $newStreak = intval($row['streak']) + 1;
+    } else {
+        // Streak broken
+        $newStreak = 1;
+    }
+
+    // Update streak and last_active_date
+    $updateStmt = $conn->prepare("UPDATE users SET streak = ?, last_active_date = ? WHERE id = ?");
+    if ($updateStmt) {
+        $updateStmt->bind_param("isi", $newStreak, $today, $userId);
+        $updateStmt->execute();
+    }
 }
 
 function createUser($name, $email, $password) {
@@ -83,6 +143,9 @@ function authenticateUser($email, $password) {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_email'] = $user['email'];
             
+            // Update streak
+            updateUserStreak($user['id']);
+
             // Remove password from user data
             unset($user['password']);
             return ['success' => true, 'user' => $user];

@@ -1,147 +1,463 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Session – StudyBuddy</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/quiz.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Take a dynamic AI-generated quiz to test your knowledge on any study topic." />
+  <title>Quiz – StudyBuddy AI Tutor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/study-sets.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <style>
+    /* ── Quiz Setup Screen ──────────────────────────── */
+    .quiz-setup-screen {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      animation: slideIn .4s ease;
+    }
+    .quiz-setup-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--quiz-text);
+      margin-bottom: 6px;
+    }
+    .quiz-setup-sub {
+      color: var(--quiz-text-sec);
+      font-size: 16px;
+      margin-bottom: 36px;
+    }
+    .quiz-section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--quiz-text-sec);
+      margin-bottom: 14px;
+    }
+    /* Type selector cards */
+    .quiz-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .quiz-type-card {
+      border: 2px solid var(--quiz-border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: all .2s;
+      background: var(--quiz-card-bg);
+      user-select: none;
+    }
+    .quiz-type-card:hover {
+      border-color: var(--quiz-primary);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(37,99,235,.1);
+    }
+    .quiz-type-card.selected {
+      border-color: var(--quiz-primary);
+      background: rgba(37,99,235,.06);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.2);
+    }
+    .quiz-type-emoji { font-size: 28px; margin-bottom: 8px; }
+    .quiz-type-name  { font-size: 13px; font-weight: 700; color: var(--quiz-text) !important; }
+    .quiz-type-desc  { font-size: 11px; color: var(--quiz-text-sec) !important; margin-top: 4px; }
+
+    /* Count + start row */
+    .quiz-config-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .quiz-count-group { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-count-label { font-size: 13px; font-weight: 700; color: var(--quiz-text-sec); text-transform: uppercase; letter-spacing:.06em; }
+    .quiz-count-input {
+      width: 120px;
+      padding: 12px 16px;
+      border: 2px solid var(--quiz-border);
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      color: var(--quiz-text);
+      background: var(--quiz-card-bg);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .quiz-count-input:focus { border-color: var(--quiz-primary); }
+    .quiz-start-btn {
+      background: linear-gradient(135deg, var(--quiz-primary), var(--quiz-accent));
+      color: #fff;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .quiz-start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37,99,235,.3);
+    }
+    .quiz-start-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+    /* ── Active Quiz ────────────────────────────────── */
+    .quiz-play-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      animation: slideIn .4s ease;
+    }
+    .quiz-play-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .quiz-play-info { font-size: 14px; font-weight: 600; color: var(--quiz-text-sec); }
+    .quiz-play-timer {
+      background: var(--quiz-card-bg);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,.07);
+      color: var(--quiz-text);
+    }
+    .quiz-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(139,92,246,.1);
+      color: var(--quiz-accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      letter-spacing:.04em;
+    }
+
+    /* ── Results / Review Screen ────────────────────── */
+    .results-screen {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      animation: slideIn .4s ease;
+    }
+    .results-hero {
+      background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+      border-radius: 24px;
+      padding: 40px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .results-hero-score {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .results-hero-label { font-size: 16px; opacity: .8; margin-bottom: 20px; }
+    .results-stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .results-stat { text-align: center; }
+    .results-stat-val { font-size: 28px; font-weight: 800; }
+    .results-stat-lab { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing:.06em; }
+
+    .review-section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--quiz-text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .review-card {
+      background: var(--quiz-card-bg);
+      border: 1px solid var(--quiz-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      border-left: 4px solid transparent;
+    }
+    .review-card.correct  { border-left-color: #10b981; }
+    .review-card.wrong    { border-left-color: #ef4444; }
+    .review-card.skipped  { border-left-color: #f59e0b; }
+
+    .review-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+    .review-q-text { font-size: 15px; font-weight: 600; color: var(--quiz-text); flex: 1; }
+    .review-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .review-badge.correct { background: #dcfce7; color: #15803d; }
+    .review-badge.wrong   { background: #fee2e2; color: #b91c1c; }
+    .review-badge.skipped { background: #fef3c7; color: #92400e; }
+
+    .review-answers {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .review-your-ans  { color: #b91c1c; }
+    .review-right-ans { color: #15803d; font-weight: 700; }
+
+    .review-explanation {
+      background: rgba(139,92,246,.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--quiz-text);
+      line-height: 1.6;
+      border-left: 3px solid var(--quiz-accent);
+    }
+    .review-explanation-label {
+      font-weight: 700;
+      color: var(--quiz-accent);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing:.06em;
+      margin-bottom: 4px;
+    }
+    .ai-review-loading {
+      background: rgba(37,99,235,.05);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--quiz-text-sec);
+      font-style: italic;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+    .btn-retake {
+      background: linear-gradient(135deg, var(--quiz-primary), var(--quiz-accent));
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-back {
+      background: var(--quiz-card-bg);
+      color: var(--quiz-text);
+      border: 2px solid var(--quiz-border);
+      padding: 14px 32px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .hidden { display: none !important; }
+    @keyframes slideIn {
+      from { opacity:0; transform:translateY(18px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .spinner {
+      display:inline-block;
+      width:18px; height:18px;
+      border:3px solid rgba(255,255,255,.4);
+      border-top-color:#fff;
+      border-radius:50%;
+      animation:spin .7s linear infinite;
+      vertical-align:middle; margin-right:8px;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
 </head>
-<body class="quiz-bg">
-
-  <!-- ── QUIZ ACTIVE VIEW ──────────────────────── -->
-  <div id="quiz-active" class="quiz-container">
-    
-    <header class="quiz-header">
-      <div class="quiz-meta">
-        <span class="quiz-subject" id="subject-label">Loading...</span>
-        <h1 class="quiz-title" id="question-count">Question 1 of ...</h1>
-      </div>
-      <div class="quiz-timer">
-        <span class="timer-icon">⏱️</span>
-        <span id="timer-val">00:00</span>
-      </div>
-    </header>
-
-    <div class="progress-container">
-      <div class="progress-fill" id="progress-bar"></div>
-    </div>
-
-    <main class="question-card animate-fade">
-      <div class="question-text" id="q-text">
-        Loading your adaptive quiz experience...
-      </div>
-      <div class="options-grid" id="options-container">
-        <!-- Options will be injected here -->
-      </div>
-    </main>
-
-    <aside class="quiz-sidebar">
-      <div class="sidebar-card">
-        <h3 class="sidebar-title">🗺️ Knowledge Map</h3>
-        <div class="km-list" id="knowledge-map">
-          <!-- Topics will be injected here -->
-        </div>
-        <button class="btn-sec" style="width:100%; margin-top:16px; padding:10px; border-radius:10px; font-size:13px; font-weight:600;">Expand Map</button>
-      </div>
-
-      <div class="hint-card" id="ai-hint-box" style="display:none;">
-        <div class="hint-title">✨ Aegis AI Hint</div>
-        <div class="hint-text" id="hint-text">...</div>
-        <button class="hint-btn" onclick="revealHint()">Reveal Hint</button>
-      </div>
+<body>
+  <div class="ss-layout">
+    <!-- Left Icon Sidebar -->
+    <aside class="ss-sidebar">
+      <a href="dashboard.html" class="ss-sidebar-logo">⚡</a>
+      <button class="ss-sidebar-btn" title="Overview" onclick="location='dashboard.html'">📊</button>
+      <button class="ss-sidebar-btn" title="Library" onclick="location='study-sets.html'">📚</button>
+      <button class="ss-sidebar-btn" title="AI Assistant" onclick="location='chat.html'">✨</button>
+      <button class="ss-sidebar-btn" title="Analytics" onclick="location='progress.html'">📈</button>
+      <div class="ss-sidebar-spacer"></div>
+      <button class="ss-sidebar-btn" title="Settings">⚙️</button>
     </aside>
 
-    <footer class="quiz-footer">
-      <button class="skip-btn" onclick="skipQuestion()">⏩ Skip Question</button>
-      <button class="next-btn" id="next-btn" disabled onclick="handleNext()">
-        Next Question <span class="next-icon">→</span>
-      </button>
-    </footer>
+    <!-- Main -->
+    <main class="ss-main">
+      <!-- Top Nav -->
+      <div class="ss-topnav">
+        <div class="ss-topnav-left">
+          <div class="ss-topnav-logo"><span>Study</span>Buddy</div>
+          <div class="ss-topnav-links">
+            <a href="dashboard.html" class="ss-topnav-link">Dashboard</a>
+            <a href="study-sets.html" class="ss-topnav-link">Study Sets</a>
+            <a href="chat.html" class="ss-topnav-link">AI Tutor</a>
+            <a href="progress.html" class="ss-topnav-link">Progress</a>
+            <a href="quiz.html" class="ss-topnav-link active">Quiz</a>
+          </div>
+        </div>
+        <div class="ss-topnav-right">
+          <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme" style="margin-right: 12px;">
+            <span class="theme-toggle-slider">🌙</span>
+          </button>
+          <div class="ss-topnav-avatar" id="user-avatar">?</div>
+          <button class="ss-signout" onclick="signOut()">Sign Out</button>
+        </div>
+      </div>
 
-  </div>
+      <!-- Content -->
+      <div class="ss-content">
 
-  <!-- ── QUIZ SUMMARY VIEW ────────────────────── -->
-  <div id="quiz-summary" class="quiz-container" style="display:none; padding-top: 60px;">
-    
-    <div class="quiz-header" style="text-align:center; flex-direction:column; align-items:center; gap:8px;">
-        <h1 class="quiz-title">Quiz Complete!</h1>
-        <p style="color:var(--quiz-text-sec)">Great job! You've completed your study session.</p>
-    </div>
+        <!-- ══ SCREEN 1: SETUP ══════════════════════════════ -->
+        <div id="screen-setup" class="quiz-setup-screen">
+          <h1 class="quiz-setup-title">🎮 Create Your Quiz</h1>
+          <p class="quiz-setup-sub">Choose a quiz format, set the number of questions, and let Kakalika AI craft a personalised challenge from your uploaded study materials.</p>
 
-    <div class="summary-container" style="grid-column: 1 / -1;">
-        
-        <!-- Left: Level Up Stats -->
-        <div class="sidebar-card" style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:20px;">
-            <div style="width:80px; height:80px; background:var(--quiz-primary); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; color:white; box-shadow:0 10px 20px rgba(37,99,235,0.2)">🏆</div>
+          <div class="quiz-section-label">Step 1 — Choose a Quiz Format</div>
+          <div class="quiz-type-grid" id="type-grid">
+            <!-- Cards injected by JS -->
+          </div>
+
+          <div class="quiz-section-label">Step 2 — Number of Questions</div>
+          <div class="quiz-config-row">
+            <div class="quiz-count-group">
+              <label class="quiz-count-label" for="q-count">How many questions?</label>
+              <input id="q-count" class="quiz-count-input" type="number" min="3" max="30" value="5" />
+            </div>
+            <button id="start-quiz-btn" class="quiz-start-btn" onclick="handleStartQuiz()">
+              ⚡ Start Quiz
+            </button>
+          </div>
+          <p id="setup-error" style="color:#ef4444;font-weight:600;margin-top:14px;display:none;"></p>
+        </div>
+
+        <!-- ══ SCREEN 2: ACTIVE QUIZ ═════════════════════════ -->
+        <div id="screen-quiz" class="quiz-play-wrapper hidden">
+          <!-- Top Bar -->
+          <div class="quiz-play-topbar">
+            <div class="quiz-play-info">
+              <span id="q-current">Question 1</span> of <span id="q-total">5</span>
+            </div>
+            <div class="quiz-play-timer">⏱ <span id="timer-val">00:00</span></div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="progress-container" style="margin-bottom:28px;">
+            <div class="progress-fill" id="progress-bar"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="question-card">
             <div>
-                <h2 style="font-size:20px; font-weight:700;">Level Up!</h2>
-                <p style="font-size:13px; color:var(--quiz-text-sec)">You've reached <strong>Senior Scholar</strong> status.</p>
+              <div class="quiz-type-badge" id="q-type-badge">🎮 Quiz</div>
+              <h2 id="q-text" class="question-text"></h2>
             </div>
-            <div style="width:100%; height:8px; background:var(--quiz-border); border-radius:99px; overflow:hidden;">
-                <div style="width:75%; height:100%; background:var(--quiz-success);"></div>
+
+            <div id="options-container" class="options-grid"></div>
+
+            <!-- Hint -->
+            <div id="ai-hint-box" class="hint-card" style="display:none;">
+              <div class="hint-title">💡 AI Tutor Hint</div>
+              <button id="hint-button" class="hint-btn">Reveal Hint</button>
+              <p id="hint-text" class="hint-text" style="display:none;"></p>
             </div>
-            <p style="font-size:11px; font-weight:700; color:var(--quiz-text-sec)">750/1000 XP to Master</p>
-            
-            <button class="btn-pri" style="width:100%; padding:12px; border-radius:12px;" onclick="location='chat.html'">Review Mistakes</button>
-            <button class="btn-sec" style="width:100%; padding:12px; border-radius:12px;" onclick="location='study-sets.html'">Back to Library</button>
+
+            <!-- Footer -->
+            <div class="quiz-footer" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+              <button class="skip-btn" onclick="skipQuestion()">⊘ Skip for now</button>
+              <span style="font-size:12px;color:var(--quiz-text-sec)">Skipped: <span id="skipped-count">0</span></span>
+              <button id="next-btn" class="next-btn hidden" onclick="nextQuestion()">Next →</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Center: Mastery Circle -->
-        <div class="mastery-card">
-            <div class="mastery-gauge">
-                <svg class="gauge-svg" width="200" height="200">
-                    <circle class="gauge-bg" cx="100" cy="100" r="90"></circle>
-                    <circle class="gauge-fill" id="mastery-fill" cx="100" cy="100" r="90" stroke-dasharray="0 565"></circle>
-                </svg>
-                <div class="gauge-text">
-                    <span class="gauge-val" id="mastery-val">0%</span>
-                    <span class="gauge-lab">Mastery Score</span>
-                </div>
+        <!-- ══ SCREEN 3: RESULTS ═══════════════════════════ -->
+        <div id="screen-results" class="results-screen hidden">
+          <!-- Hero score -->
+          <div class="results-hero">
+            <div class="results-hero-score" id="res-percent">0%</div>
+            <div class="results-hero-label" id="res-grade">Evaluating…</div>
+            <div class="results-stats-row">
+              <div class="results-stat">
+                <div class="results-stat-val" id="res-correct">0</div>
+                <div class="results-stat-lab">Correct</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-val" id="res-wrong">0</div>
+                <div class="results-stat-lab">Wrong</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-val" id="res-skipped">0</div>
+                <div class="results-stat-lab">Skipped</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-val" id="res-time">0:00</div>
+                <div class="results-stat-lab">Time</div>
+              </div>
             </div>
-            <div class="stat-row">
-                <div class="stat-item">
-                    <span class="stat-val" id="xp-earned">+0</span>
-                    <span class="stat-lab">XP Earned</span>
-                </div>
-                <div style="width:1px; background:var(--quiz-border);"></div>
-                <div class="stat-item">
-                    <span class="stat-val" id="correct-count">0/0</span>
-                    <span class="stat-lab">Correct</span>
-                </div>
-            </div>
+          </div>
+
+          <!-- Per-question review -->
+          <div class="review-section-title">📋 Question Review</div>
+          <div id="review-list"></div>
+
+          <div class="results-actions">
+            <button class="btn-retake" onclick="location.reload()">🔄 Retake Quiz</button>
+            <button class="btn-back" onclick="location='chat.html'">← Back to Tutor</button>
+          </div>
         </div>
 
-        <!-- Right: Time Analysis -->
-        <div class="sidebar-card">
-            <h3 class="sidebar-title">⏱️ Time Analysis</h3>
-            <div style="font-size:32px; font-weight:800; margin-bottom:4px;" id="total-time">0m 00s</div>
-            <p style="font-size:13px; color:var(--quiz-success); font-weight:600; margin-bottom:24px;">2m 4s faster than average</p>
-            
-            <div style="height:150px; background:var(--quiz-bg); border-radius:12px; display:flex; align-items:flex-end; padding:10px; gap:8px;">
-                <div style="flex:1; height:40%; background:var(--quiz-primary); border-radius:4px;"></div>
-                <div style="flex:1; height:60%; background:var(--quiz-primary); border-radius:4px;"></div>
-                <div style="flex:1; height:30%; background:var(--quiz-primary); border-radius:4px;"></div>
-                <div style="flex:1; height:80%; background:var(--quiz-primary); border-radius:4px;"></div>
-                <div style="flex:1; height:50%; background:var(--quiz-primary); border-radius:4px;"></div>
-            </div>
-        </div>
-
-        <!-- Bottom: Recommendation -->
-        <div class="recommendation-card">
-            <div class="rec-content">
-                <h3 class="rec-title">AI Tutor Recommendation</h3>
-                <p class="rec-text" id="rec-text">Based on your performance, I've prepared a specialized flashcard set to help you master the topics you struggled with.</p>
-            </div>
-            <button class="rec-btn" onclick="location='chat.html'">Start Lesson</button>
-        </div>
-
-    </div>
-
+      </div><!-- end ss-content -->
+    </main>
   </div>
 
+  <script src="js/theme-manager.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    /* ── User auth ── */
+    (async () => {
+      try {
+        const r = await fetch('php/api/user.php?action=stats');
+        const d = await r.json();
+        if (d.success) document.getElementById('user-avatar').textContent = d.data.name.charAt(0).toUpperCase();
+      } catch {}
+    })();
+    function signOut() { fetch('php/auth/logout.php').finally(() => location = 'login.html'); }
+  </script>
   <script src="js/quiz.js"></script>
 </body>
 </html>
